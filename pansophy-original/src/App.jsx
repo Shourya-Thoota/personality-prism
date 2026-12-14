@@ -71,6 +71,7 @@ const CompareScores = lazy(() => import('./pages/CompareScores'));
 const MyTypes = lazy(() => import('./pages/MyTypes'));
 const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
 const About = lazy(() => import('./pages/About'));
+const DownloadApps = lazy(() => import('./pages/DownloadApps'));
 
 const DevelopmentGoals = lazy(() => import('./pages/DevelopmentGoals'));
 const AIActionStudio = lazy(() => import('./pages/AIActionStudio'));
@@ -167,6 +168,7 @@ const AuthenticatedApp = () => {
       <Route path="/Privacy" element={<LayoutWrapper currentPageName="Privacy"><Privacy /></LayoutWrapper>} />
       <Route path="/Terms" element={<LayoutWrapper currentPageName="Terms"><Terms /></LayoutWrapper>} />
       <Route path="/HelpCenter" element={<LayoutWrapper currentPageName="HelpCenter"><HelpCenter /></LayoutWrapper>} />
+      <Route path="/apps" element={<LayoutWrapper currentPageName="DownloadApps"><DownloadApps /></LayoutWrapper>} />
       <Route path="/AllTypes" element={<LayoutWrapper currentPageName="AllTypes"><AllTypes /></LayoutWrapper>} />
       {/* Public account-deletion pathway: instructions + sign-in CTA. The
           destructive operation itself still requires authentication, server-side

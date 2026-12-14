@@ -295,6 +295,7 @@ export default function Layout({ children, currentPageName }) {
                 <li><Link to="/Test" className="text-espresso/55 transition-colors hover:text-terracotta">All Tests</Link></li>
                 <li><Link to="/AllTypes" className="text-espresso/55 transition-colors hover:text-terracotta">Frameworks</Link></li>
                 <li><Link to="/AIHub" className="text-espresso/55 transition-colors hover:text-terracotta">AI Hub</Link></li>
+                <li><Link to="/apps" className="text-espresso/55 transition-colors hover:text-terracotta">Download Apps</Link></li>
                 {!mobileApp && (
                   <li><Link to="/Pricing" className="text-espresso/55 transition-colors hover:text-terracotta">Pricing</Link></li>
                 )}
