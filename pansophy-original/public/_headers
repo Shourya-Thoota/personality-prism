@@ -1,0 +1,19 @@
+# Cloudflare Pages cache-control convention (https://developers.cloudflare.com/pages/configuration/headers/).
+#
+# Vite content-hashes every JS/CSS chunk it emits (e.g. dist/assets/Login-BFsFP2gu.js) —
+# a new deploy always produces new filenames, never overwrites an old one in
+# place, so caching those forever is safe: a stale cached copy just means an
+# old (still-valid, still-present) file, never a wrong one.
+#
+# index.html (and every SPA route, rewritten to it by _redirects) is the
+# opposite case — it's the one file that must always be re-fetched, since
+# it's what references the current chunk hashes. A stale cached index.html is
+# exactly what causes "Failed to load module script... MIME type text/html"
+# after a deploy: the browser holds an old index.html pointing at chunk
+# filenames a newer deploy no longer serves.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  Cache-Control: no-cache, no-store, must-revalidate

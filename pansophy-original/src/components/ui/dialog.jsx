@@ -1,0 +1,147 @@
+"use client"
+
+import * as React from "react"
+import * as DialogPrimitive from "@radix-ui/react-dialog"
+import { X } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+const Dialog = DialogPrimitive.Root
+
+const DialogTrigger = DialogPrimitive.Trigger
+
+const DialogPortal = DialogPrimitive.Portal
+
+const DialogClose = DialogPrimitive.Close
+
+const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
+  <DialogPrimitive.Overlay
+    ref={ref}
+    className={cn(
+      "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      className
+    )}
+    {...props} />
+))
+DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
+
+/**
+ * Typed at the `React.forwardRef` definition so the public signature is the
+ * exact Radix Dialog Content props plus an optional boolean `hideClose`, with
+ * the correct `HTMLDivElement` ref. tsc on `src/components/ui` is excluded from
+ * jsconfig.json (only the prebuilt `.d.ts` shim is read), but declaring the
+ * type here at the source makes the runtime and the shim agree and keeps the
+ * type accurate if the shim is ever regenerated.
+ *
+ * - `hideClose=true` omits ONLY the default Radix close button rendered below.
+ * - `hideClose=false` / absent renders the normal close button.
+ * - Focus trapping, Escape handling, outside interaction, accessible naming,
+ *   and focus restoration remain provided by Radix DialogPrimitive.Content.
+ *
+ * @type {React.ForwardRefExoticComponent<
+ *   Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, "hideClose"> & {
+ *     hideClose?: boolean;
+ *   } & React.RefAttributes<HTMLDivElement>
+ * >}
+ */
+const DialogContentBase = React.forwardRef(
+  /**
+   * @param {Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, "hideClose"> & {
+   *   hideClose?: boolean;
+   *   children?: React.ReactNode;
+   * }} props
+   * @param {React.Ref<HTMLDivElement>} [ref]
+   */
+  (props, ref) => {
+    const { className, children, hideClose = false, ...rest } = props;
+    return (
+      <DialogPortal>
+        <DialogOverlay
+          data-dialog-safe-area-viewport=""
+          className="overflow-y-auto"
+          style={{
+            paddingTop: "calc(0px + env(safe-area-inset-top, 0px))",
+            paddingRight: "calc(0px + env(safe-area-inset-right, 0px))",
+            paddingBottom: "calc(0px + env(safe-area-inset-bottom, 0px))",
+            paddingLeft: "calc(0px + env(safe-area-inset-left, 0px))",
+          }}>
+          <div className="flex min-h-full items-center justify-center">
+            <DialogPrimitive.Content
+              ref={ref}
+              className={cn(
+                "relative z-50 grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg",
+                className
+              )}
+              {...rest}>
+              {children}
+              {!hideClose && (
+                <DialogPrimitive.Close
+                  className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground md:h-auto md:w-auto md:rounded-sm">
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Close</span>
+                </DialogPrimitive.Close>
+              )}
+            </DialogPrimitive.Content>
+          </div>
+        </DialogOverlay>
+      </DialogPortal>
+    );
+  }
+);
+DialogContentBase.displayName = DialogPrimitive.Content.displayName
+
+/**
+ * Forwards to Radix Dialog Content; `hideClose` suppresses the default close
+ * button. The type is inherited from the typed `DialogContentBase` above; the
+ * companion `.d.ts` shim mirrors the same signature for plain `.js` consumers.
+ */
+const DialogContent = DialogContentBase;
+
+const DialogHeader = ({
+  className,
+  ...props
+}) => (
+  <div
+    className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)}
+    {...props} />
+)
+DialogHeader.displayName = "DialogHeader"
+
+const DialogFooter = ({
+  className,
+  ...props
+}) => (
+  <div
+    className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)}
+    {...props} />
+)
+DialogFooter.displayName = "DialogFooter"
+
+const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
+  <DialogPrimitive.Title
+    ref={ref}
+    className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+    {...props} />
+))
+DialogTitle.displayName = DialogPrimitive.Title.displayName
+
+const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
+  <DialogPrimitive.Description
+    ref={ref}
+    className={cn("text-sm text-muted-foreground", className)}
+    {...props} />
+))
+DialogDescription.displayName = DialogPrimitive.Description.displayName
+
+export {
+  Dialog,
+  DialogPortal,
+  DialogOverlay,
+  DialogTrigger,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+}

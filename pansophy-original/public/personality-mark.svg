@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Personality</title>
+  <rect width="512" height="512" rx="112" fill="#C0573B"/>
+  <circle cx="256" cy="256" r="166" fill="#FAF7F1" opacity=".14"/>
+  <path fill="#FAF7F1" d="M174 116h96c84 0 140 47 140 120 0 75-57 123-145 123h-31v63h-60V116Zm60 55v133h31c52 0 82-24 82-67 0-42-30-66-82-66h-31Z"/>
+  <circle cx="364" cy="133" r="24" fill="#D8AE65"/>
+</svg>

@@ -1,0 +1,52 @@
+# Supabase CLI bookkeeping (.temp/, linked-project.json, etc.) accidentally
+# created here if `npx supabase ...` is ever run from the repo root instead
+# of from pansophy-original/, where the real linked project lives.
+/supabase/
+
+# Secrets. Keep .env.example, ignore every other environment file, including
+# .env.local, .env.production, and .env.*.local.
+.env
+.env.*
+*.env
+!.env.example
+
+# Local dependencies, generated frontend builds, and caches.
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Logs.
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Signing keys and keystores. Never commit these.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Installers and mobile release bundles.
+*.exe
+*.dmg
+*.msi
+*.pkg
+*.apk
+*.aab
+*.ipa
+
+# Operating system and editor files.
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~

@@ -1,0 +1,390 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 50% 96%;
+    --foreground: 22 22% 19%;
+    --card: 42 38% 98%;
+    --card-foreground: 22 22% 19%;
+    --popover: 42 38% 98%;
+    --popover-foreground: 22 22% 19%;
+    --primary: 13 53% 49%;
+    --primary-foreground: 40 50% 96%;
+    --secondary: 42 30% 93%;
+    --secondary-foreground: 22 22% 19%;
+    --muted: 41 36% 93%;
+    --muted-foreground: 22 12% 40%;
+    --accent: 41 44% 90%;
+    --accent-foreground: 22 22% 19%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 40 50% 96%;
+    --border: 38 22% 87%;
+    --input: 38 22% 87%;
+    --ring: 13 53% 49%;
+    --chart-1: 13 53% 49%;
+    --chart-2: 82 16% 48%;
+    --chart-3: 41 54% 54%;
+    --chart-4: 22 22% 30%;
+    --chart-5: 41 30% 70%;
+    --radius: 0.75rem;
+    --terracotta-rgb: 192 87 59;
+    --cream-rgb: 251 246 237;
+    --espresso-rgb: 58 46 39;
+    --font-heading: 'Fraunces', Georgia, serif;
+    --font-body: 'Nunito Sans', system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+    --mobile-top-bar-height: 72px;
+    --mobile-bottom-nav-height: 72px;
+    --sidebar-background: 41 36% 95%;
+    --sidebar-foreground: 22 22% 24%;
+    --sidebar-primary: 13 53% 49%;
+    --sidebar-primary-foreground: 40 50% 96%;
+    --sidebar-accent: 41 44% 90%;
+    --sidebar-accent-foreground: 22 22% 19%;
+    --sidebar-border: 38 22% 87%;
+    --sidebar-ring: 13 53% 49%;
+  }
+
+  .dark {
+    --background: 20 16% 12%;
+    --foreground: 40 44% 95%;
+    --card: 22 18% 16%;
+    --card-foreground: 40 44% 95%;
+    --popover: 22 18% 16%;
+    --popover-foreground: 40 44% 95%;
+    --primary: 13 53% 55%;
+    --primary-foreground: 40 50% 96%;
+    --secondary: 22 14% 20%;
+    --secondary-foreground: 40 44% 95%;
+    --muted: 22 14% 20%;
+    --muted-foreground: 40 20% 70%;
+    --accent: 22 14% 24%;
+    --accent-foreground: 40 44% 95%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 40 50% 96%;
+    --border: 22 14% 26%;
+    --input: 22 14% 26%;
+    --ring: 13 53% 55%;
+    --chart-1: 13 53% 55%;
+    --chart-2: 82 20% 55%;
+    --chart-3: 41 54% 60%;
+    --chart-4: 22 22% 70%;
+    --chart-5: 41 30% 50%;
+    --sidebar-background: 20 16% 12%;
+    --sidebar-foreground: 40 44% 95%;
+    --sidebar-primary: 13 53% 55%;
+    --sidebar-primary-foreground: 40 50% 96%;
+    --sidebar-accent: 22 14% 20%;
+    --sidebar-accent-foreground: 40 44% 95%;
+    --sidebar-border: 22 14% 26%;
+    --sidebar-ring: 13 53% 55%;
+    --cream-rgb: 22 18 16;
+    --espresso-rgb: 240 230 218;
+  }
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    height: 100%;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+    min-height: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #root {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    font-size: 16px;
+  }
+
+  /* Body copy stays at a readable 16px even on legacy mobile screens that
+     still use Tailwind's desktop-oriented text-sm utility. Captions and
+     navigation labels keep their explicit smaller sizes. */
+  .text-sm {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  /* Replace layout-viewport units from legacy screens without touching md+. */
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+
+  .h-screen {
+    height: 100dvh;
+  }
+
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="submit"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* Mobile safe areas + UX polish */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, nav, [role="button"], [role="navigation"], .lucide, svg {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+/* Skeleton shimmer animation */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton-block {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes float0 { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+@keyframes float1 { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+@keyframes float2 { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+@keyframes float3 { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+
+.float-badge-0 { animation: float0 4s ease-in-out infinite; animation-delay: 0s; }
+.float-badge-1 { animation: float1 4s ease-in-out infinite; animation-delay: 0.8s; }
+.float-badge-2 { animation: float2 4s ease-in-out infinite; animation-delay: 1.6s; }
+.float-badge-3 { animation: float3 4s ease-in-out infinite; animation-delay: 2.4s; }
+
+/* Calm, minimal interactions */
+a, button, [role="button"] {
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+/* Visible keyboard focus for all interactive elements (brand terracotta) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid rgb(var(--terracotta-rgb));
+  outline-offset: 2px;
+  scroll-margin-top: 96px;
+}
+
+/* Dark-mode: remap hardcoded light surfaces to theme tokens */
+.dark .bg-white { background-color: hsl(var(--card)) !important; }
+.dark .bg-gray-50, .dark .bg-gray-100, .dark .bg-gray-200 { background-color: hsl(var(--muted)) !important; }
+
+.dark .text-gray-900, .dark .text-gray-800 { color: hsl(var(--foreground)) !important; }
+.dark .text-gray-700, .dark .text-gray-600 { color: hsl(var(--foreground)) !important; opacity: 0.85; }
+.dark .text-gray-500, .dark .text-gray-400 { color: hsl(var(--muted-foreground)) !important; }
+
+.dark .border-gray-100, .dark .border-gray-200, .dark .border-gray-300 { border-color: hsl(var(--border)) !important; }
+.dark .border-gray-800 { border-color: hsl(var(--foreground)) !important; }
+
+.dark .hover\:bg-gray-100:hover, .dark .hover\:bg-gray-50:hover { background-color: hsl(var(--secondary)) !important; }
+
+.dark .bg-amber-50 { background-color: rgba(217, 119, 6, 0.12) !important; }
+.dark .border-amber-200 { border-color: rgba(217, 119, 6, 0.35) !important; }
+.dark .text-amber-700, .dark .text-amber-600 { color: #fbbf24 !important; }
+.dark .text-amber-500 { color: #f59e0b !important; }
+
+.dark .bg-red-50 { background-color: rgba(220, 38, 38, 0.12) !important; }
+.dark .hover\:bg-red-50:hover { background-color: rgba(220, 38, 38, 0.2) !important; }
+.dark .border-red-300 { border-color: rgba(220, 38, 38, 0.4) !important; }
+
+/* User-controlled accessibility profiles */
+html.a11y-readable-font {
+  --font-heading: Arial, Helvetica, system-ui, sans-serif;
+  --font-body: Arial, Helvetica, system-ui, sans-serif;
+  --font-display: Arial, Helvetica, system-ui, sans-serif;
+}
+
+html.a11y-spacious-text body,
+html.a11y-spacious-text input,
+html.a11y-spacious-text textarea,
+html.a11y-spacious-text button {
+  line-height: 1.75;
+  letter-spacing: 0.012em;
+}
+
+html.a11y-underline-links a:not([role="button"]):not([data-card-link]) {
+  text-decoration: underline !important;
+  text-decoration-thickness: 0.12em !important;
+  text-underline-offset: 0.2em !important;
+}
+
+html.a11y-underline-links a[data-card-link] {
+  text-decoration: none !important;
+}
+
+html.a11y-underline-links a[data-card-link]:focus-visible {
+  outline: 3px solid rgb(var(--terracotta-rgb));
+  outline-offset: 3px;
+}
+
+html.a11y-strong-focus :focus-visible {
+  outline: 4px solid rgb(var(--terracotta-rgb)) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 2px hsl(var(--background)) !important;
+}
+
+html.a11y-high-contrast {
+  --foreground: 22 35% 10%;
+  --muted-foreground: 28 32% 22%;
+  --border: 24 22% 45%;
+  --primary: 13 64% 37%;
+  --terracotta-rgb: 156 58 34;
+  --espresso-rgb: 25 18 14;
+  --cream-rgb: 253 252 248;
+}
+
+html.dark.a11y-high-contrast {
+  --foreground: 40 100% 98%;
+  --muted-foreground: 40 72% 88%;
+  --border: 40 32% 70%;
+  --primary: 13 64% 62%;
+  --terracotta-rgb: 226 120 92;
+  --espresso-rgb: 250 248 240;
+  --cream-rgb: 20 18 16;
+}
+
+/* Force translucent text tokens to opaque, accessible values */
+html.a11y-high-contrast .text-espresso\/30,
+html.a11y-high-contrast .text-espresso\/35,
+html.a11y-high-contrast .text-espresso\/40,
+html.a11y-high-contrast .text-espresso\/45,
+html.a11y-high-contrast .text-espresso\/50,
+html.a11y-high-contrast .text-espresso\/55,
+html.a11y-high-contrast .text-espresso\/60,
+html.a11y-high-contrast .text-espresso\/65,
+html.a11y-high-contrast .text-espresso\/70,
+html.a11y-high-contrast .text-espresso\/75,
+html.a11y-high-contrast .text-espresso\/80 {
+  color: rgb(var(--espresso-rgb)) !important;
+}
+
+html.a11y-high-contrast .text-terracotta\/40,
+html.a11y-high-contrast .text-terracotta\/50,
+html.a11y-high-contrast .text-terracotta\/60,
+html.a11y-high-contrast .text-terracotta\/70,
+html.a11y-high-contrast .text-terracotta\/80,
+html.a11y-high-contrast .text-terracotta\/90 {
+  color: rgb(var(--terracotta-rgb)) !important;
+}
+
+html.a11y-high-contrast .text-sage { color: #4f5b3c !important; }
+html.a11y-high-contrast .text-gold  { color: #806415 !important; }
+html.a11y-high-contrast .bg-gold\/10 { background-color: rgba(128, 100, 21, 0.18) !important; }
+html.a11y-high-contrast .border-gold\/30,
+html.a11y-high-contrast .border-gold\/35 { border-color: rgba(128, 100, 21, 0.65) !important; }
+
+/* Avoid 10–11px functional text in high-contrast */
+html.a11y-high-contrast .text-\[10px\],
+html.a11y-high-contrast .text-\[11px\] {
+  font-size: 0.75rem !important;
+  line-height: 1.4 !important;
+}
+
+/* Keep meaningful UI borders ≥3:1 */
+html.a11y-high-contrast .border-espresso\/10,
+html.a11y-high-contrast .border-espresso\/20,
+html.a11y-high-contrast .border-terracotta\/15,
+html.a11y-high-contrast .border-terracotta\/20,
+html.a11y-high-contrast .border-terracotta\/30 {
+  border-color: rgba(40, 28, 22, 0.55) !important;
+}
+
+/* Dark high-contrast needs light, opaque semantic colors. These are measured
+   against the dark card surface (#302721), not merely the page background. */
+html.dark.a11y-high-contrast .text-sage {
+  color: #d6e8bd !important;
+}
+
+html.dark.a11y-high-contrast .text-gold {
+  color: #ffe08a !important;
+}
+
+html.dark.a11y-high-contrast .bg-gold\/10,
+html.dark.a11y-high-contrast .bg-gold\/20 {
+  background-color: rgba(255, 224, 138, 0.16) !important;
+}
+
+html.dark.a11y-high-contrast .border-gold\/30,
+html.dark.a11y-high-contrast .border-gold\/35,
+html.dark.a11y-high-contrast .border-sage\/30 {
+  border-color: #b8aa9c !important;
+}
+
+html.dark.a11y-high-contrast .border-espresso\/10,
+html.dark.a11y-high-contrast .border-espresso\/20,
+html.dark.a11y-high-contrast .border-terracotta\/15,
+html.dark.a11y-high-contrast .border-terracotta\/20,
+html.dark.a11y-high-contrast .border-terracotta\/30 {
+  border-color: #b8aa9c !important;
+}
+
+html.a11y-high-contrast :disabled {
+  cursor: not-allowed !important;
+  opacity: 1 !important;
+  border-style: dashed !important;
+}
+
+html.a11y-reduce-motion {
+  scroll-behavior: auto !important;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
