@@ -1,0 +1,13 @@
+{
+  "appId": "org.personalityprism.app",
+  "appName": "Personality Prism",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FAF7F1",
+    "webContentsDebuggingEnabled": false
+  }
+}

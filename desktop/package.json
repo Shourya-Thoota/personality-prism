@@ -1,0 +1,80 @@
+{
+  "name": "personality-prism-desktop",
+  "productName": "Personality Prism",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows and macOS desktop wrapper for Personality Prism (personalityprism.org).",
+  "author": "Pansophy LLC",
+  "license": "AGPL-3.0-or-later",
+  "homepage": "https://personalityprism.org",
+  "main": "main.js",
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "start": "npm run prepare:assets && electron .",
+    "pack": "npm run prepare:assets && electron-builder --dir",
+    "dist:win": "npm run prepare:assets && electron-builder --win",
+    "dist:mac": "npm run prepare:assets && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "org.personalityprism.desktop",
+    "productName": "Personality Prism",
+    "copyright": "Copyright (c) 2026 Vibhav Thoota / Pansophy LLC",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "PersonalityPrism-${version}-windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Personality Prism",
+      "artifactName": "PersonalityPrism-${version}-windows-setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.lifestyle",
+      "icon": "build/icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "artifactName": "PersonalityPrism-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Personality Prism ${version}"
+    }
+  }
+}
