@@ -13,6 +13,17 @@ An AI Coach chats about your results and journal entries.
 > The private development repository at `Shourya-Thoota/personality-app` is the
 > working tree; the public repository holds the released source.
 
+## Downloads
+
+Get the Windows, macOS, and Android apps from the
+[v1.0.0 release](https://github.com/Shourya-Thoota/personality-prism/releases/tag/v1.0.0).
+
+| File | SHA-256 |
+| --- | --- |
+| `PersonalityPrism-1.0.0-windows-setup.exe` | `435cc478b8cb2ae7e731874f1aa6a401ce73ac0869d4ba2d76aaa88a09de549a` |
+| `PersonalityPrism-1.0.0-mac-universal.dmg` | `2f7d3541ca41514876a456f8331d6e976e74923b43b2bb259eec1648f264e46f` |
+| `PersonalityPrism-1.0.0-android-debug.apk` | `b7a74dc35c2a5d2388f9e521850f261634c56ab1765a87ac0d5f8e596ee0a2d3` |
+
 ## What is in the app
 
 ### Eight personality frameworks
