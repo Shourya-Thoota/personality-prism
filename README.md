@@ -141,7 +141,7 @@ server/              Express app, routes, Better Auth, Drizzle schema
 scripts/             Database migration runner
 test/                Server and API tests
 tests/               Additional server tests (auth)
-frontend/   React frontend (src/, tests/, public/)
+frontend/            React frontend (src/, tests/, public/)
 build/               Generated production build (not tracked)
 ```
 
