@@ -10,7 +10,7 @@ security fixes.
 
 Do not open a public issue, pull request, or discussion for a security problem.
 
-Send a private email to **security@pansophy.com** with:
+Send a private email to **security@vibhavgpt.com** with:
 
 - a short description of the problem,
 - the steps to reproduce it, or a small proof of concept,
