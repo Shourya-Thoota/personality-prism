@@ -6,18 +6,18 @@
   "engines": {
     "node": "24.x"
   },
-  "comment": "The Vite frontend lives in ./pansophy-original. These scripts launch Vite with that directory as the project root, and Express serves the built output from ./build plus the API.",
+  "comment": "The Vite frontend lives in ./frontend. These scripts launch Vite with that directory as the project root, and Express serves the built output from ./build plus the API.",
   "scripts": {
-    "dev": "cd pansophy-original && vite",
-    "build": "cd pansophy-original && vite build --outDir ../build --emptyOutDir",
+    "dev": "cd frontend && vite",
+    "build": "cd frontend && vite build --outDir ../build --emptyOutDir",
     "start": "node scripts/migrate-database.js && node server/index.js",
     "migrate": "node scripts/migrate-database.js",
     "db:generate": "drizzle-kit generate --config=drizzle.config.js",
     "test": "node --test test/*.test.js tests/auth.test.js",
-    "preview": "cd pansophy-original && vite preview --outDir ../build",
-    "lint": "eslint pansophy-original --quiet",
-    "test:scoring": "cd pansophy-original && node --import tsx --test tests/*.test.js",
-    "typecheck": "tsc -p pansophy-original/jsconfig.json"
+    "preview": "cd frontend && vite preview --outDir ../build",
+    "lint": "eslint frontend --quiet",
+    "test:scoring": "cd frontend && node --import tsx --test tests/*.test.js",
+    "typecheck": "tsc -p frontend/jsconfig.json"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^17.0.0",

@@ -7,7 +7,7 @@
 // not a replacement for the compile-time one.
 //
 // The bundle is built by the repo-root `npm run build` script, which already
-// knows how to reach Vite inside pansophy-original.
+// knows how to reach Vite inside frontend.
 
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';

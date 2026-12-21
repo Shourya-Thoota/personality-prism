@@ -1,6 +1,6 @@
 # Supabase CLI bookkeeping (.temp/, linked-project.json, etc.) accidentally
 # created here if `npx supabase ...` is ever run from the repo root instead
-# of from pansophy-original/, where the real linked project lives.
+# of from frontend/, where the real linked project lives.
 /supabase/
 
 # Secrets. Keep .env.example, ignore every other environment file, including

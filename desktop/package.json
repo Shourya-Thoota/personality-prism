@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Windows and macOS desktop wrapper for Personality Prism (personalityprism.org).",
-  "author": "Pansophy LLC",
+  "author": "Vibhav Thoota",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://personalityprism.org",
   "main": "main.js",
@@ -22,7 +22,7 @@
   "build": {
     "appId": "org.personalityprism.desktop",
     "productName": "Personality Prism",
-    "copyright": "Copyright (c) 2026 Vibhav Thoota / Pansophy LLC",
+    "copyright": "Copyright (c) 2026 Vibhav Thoota / Vibhav Thoota",
     "asar": true,
     "directories": {
       "output": "release",

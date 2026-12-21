@@ -12,7 +12,7 @@ desktop release always shows the same version as the website.
   Stripe Checkout, support links — to the default browser, so the user sees the
   real browser window.
 - Uses the Personality Prism logo from
-  `pansophy-original/public/pansophy-logo.png` as the app icon.
+  `frontend/public/app-logo.png` as the app icon.
 - Retries the page once if the first load fails.
 - Keeps one window. A second launch focuses the open window.
 

@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const desktopRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const source = resolve(desktopRoot, '..', 'pansophy-original', 'public', 'pansophy-logo.png');
+const source = resolve(desktopRoot, '..', 'frontend', 'public', 'app-logo.png');
 const targetDir = resolve(desktopRoot, 'build');
 const target = resolve(targetDir, 'icon.png');
 

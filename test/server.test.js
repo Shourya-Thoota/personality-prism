@@ -70,7 +70,7 @@ test('auth handler receives the full path before JSON parsing', async () => {
 });
 
 test('frontend server uses the built index for browser navigation', async () => {
-  const buildDirectory = await mkdtemp(join(tmpdir(), 'pansophy-web-'));
+  const buildDirectory = await mkdtemp(join(tmpdir(), 'prism-web-'));
   try {
     await writeFile(join(buildDirectory, 'index.html'), '<html><body>Frontend</body></html>');
     const app = createApp({ db: {}, auth: makeAuth(), pool, checkDatabaseReady: async () => true, env, buildDirectory });

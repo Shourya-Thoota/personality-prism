@@ -52,4 +52,4 @@ root `.gitignore`.
 ## Before a store release
 
 A signed `.aab` and Google Play Billing are not part of this wrapper. See
-`pansophy-original/GOOGLE_PLAY_RELEASE_CHECKLIST.md` for the remaining steps.
+`frontend/GOOGLE_PLAY_RELEASE_CHECKLIST.md` for the remaining steps.

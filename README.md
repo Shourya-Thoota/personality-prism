@@ -75,7 +75,7 @@ A separate AI Action Studio turns a single reply into a short action plan.
 | Bot protection | Cloudflare Turnstile |
 | Hosting | Railway, one service for the API and the built site |
 
-The frontend lives in `pansophy-original/`. The server lives in `server/`. One
+The frontend lives in `frontend/`. The server lives in `server/`. One
 Express service serves both the built site from `build/` and the `/api` routes,
 so the browser talks to its own origin and no CORS proxy is needed.
 
@@ -141,7 +141,7 @@ server/              Express app, routes, Better Auth, Drizzle schema
 scripts/             Database migration runner
 test/                Server and API tests
 tests/               Additional server tests (auth)
-pansophy-original/   React frontend (src/, tests/, public/)
+frontend/   React frontend (src/, tests/, public/)
 build/               Generated production build (not tracked)
 ```
 

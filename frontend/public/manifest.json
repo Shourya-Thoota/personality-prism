@@ -1,0 +1,18 @@
+{
+  "name": "Personality Prism",
+  "short_name": "Personality Prism",
+  "description": "Educational personality assessments and optional AI-powered self-reflection.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F1",
+  "theme_color": "#C0573B",
+  "icons": [
+    {
+      "src": "/app-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

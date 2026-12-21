@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Capacitor Android wrapper for Personality Prism (personalityprism.org).",
-  "author": "Pansophy LLC",
+  "author": "Vibhav Thoota",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://personalityprism.org",
   "scripts": {

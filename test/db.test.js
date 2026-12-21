@@ -53,7 +53,7 @@ test('initial migrations execute on PostgreSQL and enforce relationships and con
 
 test('migration runner applies migrations over a PostgreSQL wire connection and is repeatable', async () => {
   const database = new PGlite();
-  const socketDirectory = await mkdtemp(join(tmpdir(), 'pansophy-pg-'));
+  const socketDirectory = await mkdtemp(join(tmpdir(), 'prism-pg-'));
   const server = new PGLiteSocketServer({ db: database, path: join(socketDirectory, '.s.PGSQL.5432') });
   await server.start();
   const testPool = new pg.Pool({ host: socketDirectory, user: 'postgres', database: 'postgres', max: 1 });

@@ -56,7 +56,7 @@ export function createAccountRoutes({ db, env, stripe, requireAuth }) {
       }).from(subscriptions).where(eq(subscriptions.userId, userId)),
     ]);
 
-    res.setHeader('Content-Disposition', `attachment; filename="pansophy-export-${new Date().toISOString().slice(0, 10)}.json"`);
+    res.setHeader('Content-Disposition', `attachment; filename="personalityprism-export-${new Date().toISOString().slice(0, 10)}.json"`);
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       exportVersion: 1,

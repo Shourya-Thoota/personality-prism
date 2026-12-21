@@ -72,7 +72,7 @@ npm run test:scoring # frontend, scoring, and layout tests
 Guidelines for tests:
 
 - Put server tests in `test/` (or `tests/`), and frontend tests in
-  `pansophy-original/tests/`.
+  `frontend/tests/`.
 - Test files are picked up by a glob, so a file must be named `*.test.js`.
 - Do not weaken or skip a test to make a change pass. Fix the cause.
 - Do not add a test that needs a real secret or the live production site.
