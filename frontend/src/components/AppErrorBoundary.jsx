@@ -35,7 +35,7 @@ export default class AppErrorBoundary extends React.Component {
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Reload app
           </button>
-          <a href="mailto:support@pansophy.com" className="mt-4 inline-flex min-h-11 items-center text-base font-semibold text-espresso/75 underline md:block md:min-h-0 md:text-sm md:text-terracotta">support@pansophy.com</a>
+          <a href="mailto:support@vibhavgpt.com" className="mt-4 inline-flex min-h-11 items-center text-base font-semibold text-espresso/75 underline md:block md:min-h-0 md:text-sm md:text-terracotta">support@vibhavgpt.com</a>
         </section>
       </main>
     );

@@ -102,7 +102,7 @@ Google requires both an in-app path and an external web resource for account del
 - Privacy policy: `https://personality-pansophy.base44.app/Privacy`
 - Terms: `https://personality-pansophy.base44.app/Terms`
 - Account deletion: `https://personality-pansophy.base44.app/DeleteAccount`
-- Support: `support@pansophy.com`
+- Support: `support@vibhavgpt.com`
 - Intended audience reflected by current Terms: adults 18+
 - Suggested app name: **Personality Prism**
 - Suggested short description: **Eight personality lenses, clear results, and AI-guided self-reflection.**

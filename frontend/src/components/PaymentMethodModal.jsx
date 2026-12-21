@@ -158,7 +158,7 @@ export default function PaymentMethodModal({ onClose, plan = 'tests', allowWebsi
                 )}
                 {!stripeAvailable && (
                   <div className="rounded-2xl border border-gold/35 bg-gold/10 p-4 text-sm text-espresso/70" role="alert">
-                    Payments are temporarily unavailable. No charge was started. Contact <a className="font-semibold text-espresso/75 underline md:text-terracotta" href="mailto:support@pansophy.com">support@pansophy.com</a> if you already paid.
+                    Payments are temporarily unavailable. No charge was started. Contact <a className="font-semibold text-espresso/75 underline md:text-terracotta" href="mailto:support@vibhavgpt.com">support@vibhavgpt.com</a> if you already paid.
                   </div>
                 )}
                 {options.stripe?.environment === 'live' && (

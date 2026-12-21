@@ -44,7 +44,7 @@ export default function Terms() {
           <p>{mobileApp
             ? 'You may stop an existing recurring membership from Settings. Tests and AI continue through the current paid period, then both end unless you separately own Tests Access.'
             : 'Website payments are processed by Stripe. Subscriptions renew automatically until canceled. You may cancel from Settings; tests and AI continue through the current paid period, then both end unless you separately own the $1 Tests Access purchase.'}</p>
-          <p><Strong>Refund requests:</Strong> You may submit a request within 7 days of a website purchase by emailing <Link2 href="mailto:support@pansophy.com">support@pansophy.com</Link2> from the account address. Requests are reviewed based on transaction status, provider rules, and applicable law, as described in our Help Center.</p>
+          <p><Strong>Refund requests:</Strong> You may submit a request within 7 days of a website purchase by emailing <Link2 href="mailto:support@vibhavgpt.com">support@vibhavgpt.com</Link2> from the account address. Requests are reviewed based on transaction status, provider rules, and applicable law, as described in our Help Center.</p>
         </div>
       ),
     },
@@ -102,7 +102,7 @@ export default function Terms() {
     {
       id: 'contact', label: 'Contact',
       body: (
-        <p>Questions about these Terms? Email us at <Link2 href="mailto:support@pansophy.com">support@pansophy.com</Link2>.</p>
+        <p>Questions about these Terms? Email us at <Link2 href="mailto:support@vibhavgpt.com">support@vibhavgpt.com</Link2>.</p>
       ),
     },
   ];

@@ -307,7 +307,7 @@ export default function Layout({ children, currentPageName }) {
               <ul className="space-y-1">
                 <li><Link to={createPageUrl('About')} className="text-espresso/55 transition-colors hover:text-terracotta">About</Link></li>
                 <li><Link to="/HelpCenter" className="text-espresso/55 transition-colors hover:text-terracotta">Help Center</Link></li>
-                <li><a href="mailto:support@pansophy.com" className="text-espresso/55 transition-colors hover:text-terracotta">Support</a></li>
+                <li><a href="mailto:support@vibhavgpt.com" className="text-espresso/55 transition-colors hover:text-terracotta">Support</a></li>
                 <li><Link to="/Privacy" className="text-espresso/55 transition-colors hover:text-terracotta">Privacy Policy</Link></li>
                 <li><Link to="/Terms" className="text-espresso/55 transition-colors hover:text-terracotta">Terms of Use</Link></li>
                 <li><Link to="/DeleteAccount" className="text-espresso/55 transition-colors hover:text-terracotta">Delete Account</Link></li>

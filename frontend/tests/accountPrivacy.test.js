@@ -47,7 +47,7 @@ test('/DeleteAccount is reachable without authentication (outside the ProtectedR
 test('signed-out visitors see deletion instructions and a sign-in pathway, never private account data', () => {
   const page = source('src/pages/DeleteAccount.jsx');
   assert.match(page, /Sign in to verify ownership and delete the account/);
-  assert.match(page, /support@pansophy\.com/);
+  assert.match(page, /support@vibhavgpt\.com/);
   assert.match(page, /Sign in to continue/);
   // The destructive path is gated on an authenticated user object and explicit confirmation.
   assert.match(page, /confirmation !== 'DELETE'/);

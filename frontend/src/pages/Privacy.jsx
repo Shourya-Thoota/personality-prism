@@ -79,7 +79,7 @@ export default function Privacy() {
     {
       id: 'retention', label: 'Data Retention & Deletion',
       body: (
-        <div className="space-y-3"><p>We retain account data while your account is active and as needed to provide the service. You can delete your login and associated app data from Settings or the public <Link2 href="/DeleteAccount">account-deletion page</Link2>. The deletion flow cancels an active web subscription before removing the account and reports an error instead of claiming success if a cleanup step fails.</p><p>Payment processors may retain transaction records when required for fraud prevention, accounting, tax, dispute, or other legal obligations. If you cannot sign in, email <Link2 href="mailto:support@pansophy.com">support@pansophy.com</Link2> from the account address.</p></div>
+        <div className="space-y-3"><p>We retain account data while your account is active and as needed to provide the service. You can delete your login and associated app data from Settings or the public <Link2 href="/DeleteAccount">account-deletion page</Link2>. The deletion flow cancels an active web subscription before removing the account and reports an error instead of claiming success if a cleanup step fails.</p><p>Payment processors may retain transaction records when required for fraud prevention, accounting, tax, dispute, or other legal obligations. If you cannot sign in, email <Link2 href="mailto:support@vibhavgpt.com">support@vibhavgpt.com</Link2> from the account address.</p></div>
       ),
     },
     {
@@ -103,7 +103,7 @@ export default function Privacy() {
     {
       id: 'contact', label: 'Contact',
       body: (
-        <p>Questions about this policy or your data? Email us at <Link2 href="mailto:support@pansophy.com">support@pansophy.com</Link2>.</p>
+        <p>Questions about this policy or your data? Email us at <Link2 href="mailto:support@vibhavgpt.com">support@vibhavgpt.com</Link2>.</p>
       ),
     },
   ];

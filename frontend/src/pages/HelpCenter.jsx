@@ -18,7 +18,7 @@ const SECTIONS = [
     questions: [
       { q: 'What access options are available?', a: 'Personality Prism has a one-time **test access** option and a recurring **All-Access** membership that adds the AI Coach and AI Action Studio. Purchases are not offered inside the Google Play app.' },
       { q: 'What payment methods are accepted?', a: 'The Personality Prism website checkout shows the payment methods available for your browser and region. Payment details are handled by the payment processor, not stored by Personality Prism.' },
-      { q: 'Can I get a refund?', a: 'Refund requests may be submitted within **7 days of a website purchase** by emailing support@pansophy.com from your account address. Eligibility may depend on transaction status and applicable law.' },
+      { q: 'Can I get a refund?', a: 'Refund requests may be submitted within **7 days of a website purchase** by emailing support@vibhavgpt.com from your account address. Eligibility may depend on transaction status and applicable law.' },
       { q: 'Is test access a subscription?', a: 'No. Test access is a **one-time purchase**. All-Access is a separate recurring membership for AI features and can be canceled from Billing in Settings.' },
       { q: 'What is included with test access?', a: 'Current assessments, detailed results, unlimited retakes, and saved result history. AI Coach and AI Action Studio require an active All-Access membership.' },
     ],
@@ -45,10 +45,10 @@ const SECTIONS = [
     questions: [
       { q: 'Do I need an account?', a: 'You need an account to save results and use account-linked features. You can browse educational profile pages and preview sample questions without one.' },
       { q: 'How do I view my past results?', a: 'Go to your **Profile** (the person icon in the top nav) to see all your saved test results and history.' },
-      { q: 'I paid but the tests are still locked — what do I do?', a: 'Do not pay again. Make sure you are signed into the same account, return to the payment callback page if it is still in your history, and use Retry verification. If access is still missing, email support@pansophy.com from the account address with the provider receipt so the transaction can be investigated.' },
+      { q: 'I paid but the tests are still locked — what do I do?', a: 'Do not pay again. Make sure you are signed into the same account, return to the payment callback page if it is still in your history, and use Retry verification. If access is still missing, email support@vibhavgpt.com from the account address with the provider receipt so the transaction can be investigated.' },
       { q: 'Where can I find my personality type details?', a: 'After taking a test, your results page shows full type details. You can also browse all types at the **Types** section in the nav.' },
       { q: 'What is the AI Coach?', a: 'The **AI Coach** is an All-Access self-reflection feature that can use your saved results as context. It may be inaccurate and is not a therapist or professional adviser. You can report any concerning response in the chat.' },
-      { q: 'How do I contact support?', a: 'Email **support@pansophy.com** from the address linked to your account. Response time varies with request volume.' },
+      { q: 'How do I contact support?', a: 'Email **support@vibhavgpt.com** from the address linked to your account. Response time varies with request volume.' },
     ],
   },
 ];
@@ -129,7 +129,7 @@ export default function HelpCenter() {
               item.q.startsWith('I paid')
                 ? {
                     q: 'My existing access is not showing — what do I do?',
-                    a: 'Make sure you are signed in to the same account that holds the access, then refresh. If it is still missing, email support@pansophy.com from that account address.',
+                    a: 'Make sure you are signed in to the same account that holds the access, then refresh. If it is still missing, email support@vibhavgpt.com from that account address.',
                   }
                 : item
             ),
@@ -252,10 +252,10 @@ export default function HelpCenter() {
                   For account or billing issues the assistant can't resolve, email our support team from the address on your account.
                 </p>
                 <a
-                  href="mailto:support@pansophy.com"
+                  href="mailto:support@vibhavgpt.com"
                   className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-terracotta/30 bg-cream px-4 py-2.5 text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta/5 focus:outline-none focus:ring-2 focus:ring-terracotta focus:ring-offset-2"
                 >
-                  support@pansophy.com
+                  support@vibhavgpt.com
                 </a>
               </div>
             </motion.div>

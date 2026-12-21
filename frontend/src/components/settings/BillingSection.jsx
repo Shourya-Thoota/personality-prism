@@ -229,7 +229,7 @@ export default function BillingSection({ user }) {
 
             {!mobileApp && (
               <div className="rounded-xl border border-border bg-cream/60 p-4 text-base leading-relaxed text-espresso/70 md:text-xs md:text-espresso/60">
-                Payment records and any available receipts are managed by {provider || 'your payment provider'}. If you need help locating a charge record, contact <a href="mailto:support@pansophy.com" className="font-semibold text-terracotta underline">support@pansophy.com</a> from your account email.
+                Payment records and any available receipts are managed by {provider || 'your payment provider'}. If you need help locating a charge record, contact <a href="mailto:support@vibhavgpt.com" className="font-semibold text-terracotta underline">support@vibhavgpt.com</a> from your account email.
               </div>
             )}
           </motion.div>

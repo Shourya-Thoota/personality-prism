@@ -243,7 +243,7 @@ export default function Test() {
                 <Button type="button" size="sm" variant="outline" onClick={() => window.location.reload()}>
                   Retry verification
                 </Button>
-                <a href="mailto:support@pansophy.com" className="inline-flex min-h-11 items-center text-base font-semibold text-red-800 underline md:min-h-9 md:text-xs">
+                <a href="mailto:support@vibhavgpt.com" className="inline-flex min-h-11 items-center text-base font-semibold text-red-800 underline md:min-h-9 md:text-xs">
                   Contact support
                 </a>
               </div>

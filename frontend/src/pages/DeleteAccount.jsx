@@ -74,7 +74,7 @@ export default function DeleteAccount() {
 
             {!user ? (
               <div className="rounded-2xl border border-border bg-cream/60 p-5">
-                <p className="text-sm text-espresso/70 mb-4">Sign in to verify ownership and delete the account. If you cannot sign in, email <a className="text-terracotta font-semibold hover:underline" href="mailto:support@pansophy.com?subject=Account%20deletion%20request">support@pansophy.com</a> from the address on the account.</p>
+                <p className="text-sm text-espresso/70 mb-4">Sign in to verify ownership and delete the account. If you cannot sign in, email <a className="text-terracotta font-semibold hover:underline" href="mailto:support@vibhavgpt.com?subject=Account%20deletion%20request">support@vibhavgpt.com</a> from the address on the account.</p>
                 <Button onClick={signIn} className="gap-2 bg-terracotta hover:bg-terracotta/90 text-white">
                   <LogIn className="w-4 h-4" /> Sign in to continue
                 </Button>
@@ -108,7 +108,7 @@ export default function DeleteAccount() {
                     placeholder={user.email}
                   />
                 </div>
-                {error && <p className="text-sm text-red-600" role="alert">{error} Contact <a className="underline font-semibold" href="mailto:support@pansophy.com">support@pansophy.com</a> if this continues.</p>}
+                {error && <p className="text-sm text-red-600" role="alert">{error} Contact <a className="underline font-semibold" href="mailto:support@vibhavgpt.com">support@vibhavgpt.com</a> if this continues.</p>}
                 <Button
                   onClick={deleteAccount}
                   disabled={

@@ -139,7 +139,7 @@ export default function AccountSection({ user, onUserUpdate }) {
     } catch (e) {
       console.error('Account delete failed', e);
       const details = e?.details || {};
-      const message = details.error || e?.message || 'Account deletion was not completed. Please contact support@pansophy.com.';
+      const message = details.error || e?.message || 'Account deletion was not completed. Please contact support@vibhavgpt.com.';
       setDeleteError(message);
       toast({
         variant: 'destructive',

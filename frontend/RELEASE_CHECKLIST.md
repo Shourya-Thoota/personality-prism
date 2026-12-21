@@ -71,7 +71,7 @@ Use a disposable account and the Base44 app URL:
 
 ## 6. Business-owner checks
 
-- Confirm `support@pansophy.com` is monitored and can handle payment-linking, cancellation, refund, privacy, and deletion requests.
+- Confirm `support@vibhavgpt.com` is monitored and can handle payment-linking, cancellation, refund, privacy, and deletion requests.
 - Confirm the legal operator name, business address requirements, refund promise, Privacy Policy, Terms, and ownership/licensing of all assessment content with qualified counsel.
 - Do not publish the Google Play build from this website checklist; use `GOOGLE_PLAY_RELEASE_CHECKLIST.md` and test the signed AAB separately.
 

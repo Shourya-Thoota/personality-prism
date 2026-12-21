@@ -562,7 +562,7 @@ export default function Pricing() {
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
           <div>
             <p className="text-sm font-semibold text-red-800">Your completed payment still needs to be linked.</p>
-            <p className="mt-1 text-xs text-red-700">{checkoutError} Do not pay again; reload this page or contact support@pansophy.com.</p>
+            <p className="mt-1 text-xs text-red-700">{checkoutError} Do not pay again; reload this page or contact support@vibhavgpt.com.</p>
           </div>
         </div>
       )}
