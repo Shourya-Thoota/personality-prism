@@ -153,7 +153,7 @@ commit rules. Report security problems privately as described in
 
 ## License
 
-Copyright (c) 2026 Vibhav Thoota / Pansophy LLC.
+Copyright (c) 2026 Vibhav Thoota.
 
 This project is free software under the **GNU Affero General Public License,
 version 3 or later** (AGPL-3.0-or-later). The full text is in
