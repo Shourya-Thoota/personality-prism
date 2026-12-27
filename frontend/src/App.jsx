@@ -27,16 +27,7 @@ const TestHistory = lazy(() => import('./pages/TestHistory'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const PaymentInfo = lazy(() => import('./pages/PaymentInfo'));
 const AICoach = lazy(() => import('./pages/AICoach'));
-const HexacoTest = lazy(() => import('./pages/HexacoTest'));
-const HexacoResults = lazy(() => import('./pages/HexacoResults'));
-const SixteenpfTest = lazy(() => import('./pages/SixteenpfTest'));
-const SixteenpfResults = lazy(() => import('./pages/SixteenpfResults'));
-const HpiTest = lazy(() => import('./pages/HpiTest'));
-const HpiResults = lazy(() => import('./pages/HpiResults'));
-const DiscTest = lazy(() => import('./pages/DiscTest'));
-const DiscResults = lazy(() => import('./pages/DiscResults'));
-const MmpiTest = lazy(() => import('./pages/MmpiTest'));
-const MmpiResults = lazy(() => import('./pages/MmpiResults'));
+const RetiredAssessment = lazy(() => import('./pages/RetiredAssessment'));
 const TraitMosaicTest = lazy(() => import('./pages/TraitMosaicTest'));
 const TraitMosaicResults = lazy(() => import('./pages/TraitMosaicResults'));
 const DecisionLensTest = lazy(() => import('./pages/DecisionLensTest'));
@@ -56,18 +47,6 @@ const ValuesCompassResults = lazy(() => import('./pages/ValuesCompassResults'));
 const AllTypes = lazy(() => import('./pages/AllTypes'));
 const FrameworkTypes = lazy(() => import('./pages/FrameworkTypes'));
 const FrameworkTypeDetail = lazy(() => import('./pages/FrameworkTypeDetail'));
-const HexacoTypes = lazy(() => import('./pages/HexacoTypes'));
-const DiscTypes = lazy(() => import('./pages/DiscTypes'));
-const HpiTypes = lazy(() => import('./pages/HpiTypes'));
-const SixteenpfTypes = lazy(() => import('./pages/SixteenpfTypes'));
-const WellbeingTypes = lazy(() => import('./pages/WellbeingTypes'));
-const DiscTypeDetail = lazy(() => import('./pages/DiscTypeDetail'));
-const HpiTypeDetail = lazy(() => import('./pages/HpiTypeDetail'));
-const WellbeingTypeDetail = lazy(() => import('./pages/WellbeingTypeDetail'));
-const BigFiveTraitDetail = lazy(() => import('./pages/BigFiveTraitDetail'));
-const HexacoFactorDetail = lazy(() => import('./pages/HexacoFactorDetail'));
-const SixteenpfFactorDetail = lazy(() => import('./pages/SixteenpfFactorDetail'));
-const CompareScores = lazy(() => import('./pages/CompareScores'));
 const MyTypes = lazy(() => import('./pages/MyTypes'));
 const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
 const About = lazy(() => import('./pages/About'));
@@ -76,6 +55,21 @@ const DownloadApps = lazy(() => import('./pages/DownloadApps'));
 const DevelopmentGoals = lazy(() => import('./pages/DevelopmentGoals'));
 const AIActionStudio = lazy(() => import('./pages/AIActionStudio'));
 const AIHub = lazy(() => import('./pages/AIHub'));
+
+// Every address that belonged to a retired assessment renders one simple
+// "This test has been retired" page. These routes stay inside ProtectedRoute
+// so sign-in protection is unchanged.
+const RETIRED_ASSESSMENT_ROUTES = [
+  '/MBTITest', '/EnneagramTest', '/BigFiveTest', '/HexacoTest',
+  '/SixteenpfTest', '/HpiTest', '/DiscTest', '/MmpiTest',
+  '/Results', '/EnneagramResults', '/BigFiveResults', '/HexacoResults',
+  '/SixteenpfResults', '/HpiResults', '/DiscResults', '/MmpiResults',
+  '/Types', '/TypeDetail', '/EnneagramTypes', '/EnneagramTypeDetail',
+  '/BigFiveTypes', '/BigFiveTraitDetail', '/HexacoTypes', '/HexacoFactorDetail',
+  '/SixteenpfTypes', '/SixteenpfFactorDetail', '/HpiTypes', '/HpiTypeDetail',
+  '/DiscTypes', '/DiscTypeDetail', '/WellbeingTypes', '/WellbeingTypeDetail',
+  '/CompareScores', '/QuestionAnalysis',
+];
 
 // These pages are registered manually below so we can place them on the correct
 // side of the ProtectedRoute boundary: PROTECTED_PAGE_KEYS stay inside the
@@ -95,7 +89,6 @@ const MANUAL_OR_INTERNAL_PAGE_KEYS = new Set([
   'Terms',
   'HelpCenter',
   'AllTypes',
-  'QuestionAnalysis',
   'Assistant',
   'AICoach',
   'Login',
@@ -181,8 +174,8 @@ const AuthenticatedApp = () => {
 
       {/* All other app routes require authentication. This block intentionally
           keeps private: results, saved types, test-taking pages and progress,
-          type-detail/framework pages derived from results, /PaymentInfo and
-          /CompareScores (purchase + subscription + score data), /AIHub,
+          type-detail/framework pages derived from results, retired-assessment
+          addresses, /PaymentInfo (purchase + subscription data), /AIHub,
           /AIActionStudio, /Journal, /DevelopmentGoals (AI-credit usage and
           personal reflection data), and /Profile, /Settings, /MyTypes,
           /TestHistory (account and saved-profile data). /DeleteAccount is the
@@ -199,20 +192,17 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
+      {RETIRED_ASSESSMENT_ROUTES.map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={<LayoutWrapper currentPageName="RetiredAssessment"><RetiredAssessment /></LayoutWrapper>}
+        />
+      ))}
       <Route path="/AIHub" element={<LayoutWrapper currentPageName="AIHub"><AIHub /></LayoutWrapper>} />
       <Route path="/AICoach" element={<LayoutWrapper currentPageName="AICoach"><AICoach /></LayoutWrapper>} />
 
       <Route path="/PaymentInfo" element={<LayoutWrapper currentPageName="PaymentInfo"><PaymentInfo /></LayoutWrapper>} />
-      <Route path="/HexacoTest" element={<LayoutWrapper currentPageName="HexacoTest"><HexacoTest /></LayoutWrapper>} />
-      <Route path="/HexacoResults" element={<LayoutWrapper currentPageName="HexacoResults"><HexacoResults /></LayoutWrapper>} />
-      <Route path="/SixteenpfTest" element={<LayoutWrapper currentPageName="SixteenpfTest"><SixteenpfTest /></LayoutWrapper>} />
-      <Route path="/SixteenpfResults" element={<LayoutWrapper currentPageName="SixteenpfResults"><SixteenpfResults /></LayoutWrapper>} />
-      <Route path="/HpiTest" element={<LayoutWrapper currentPageName="HpiTest"><HpiTest /></LayoutWrapper>} />
-      <Route path="/HpiResults" element={<LayoutWrapper currentPageName="HpiResults"><HpiResults /></LayoutWrapper>} />
-      <Route path="/DiscTest" element={<LayoutWrapper currentPageName="DiscTest"><DiscTest /></LayoutWrapper>} />
-      <Route path="/DiscResults" element={<LayoutWrapper currentPageName="DiscResults"><DiscResults /></LayoutWrapper>} />
-      <Route path="/MmpiTest" element={<LayoutWrapper currentPageName="MmpiTest"><MmpiTest /></LayoutWrapper>} />
-      <Route path="/MmpiResults" element={<LayoutWrapper currentPageName="MmpiResults"><MmpiResults /></LayoutWrapper>} />
       <Route path="/TraitMosaicTest" element={<LayoutWrapper currentPageName="TraitMosaicTest"><TraitMosaicTest /></LayoutWrapper>} />
       <Route path="/TraitMosaicResults" element={<LayoutWrapper currentPageName="TraitMosaicResults"><TraitMosaicResults /></LayoutWrapper>} />
       <Route path="/DecisionLensTest" element={<LayoutWrapper currentPageName="DecisionLensTest"><DecisionLensTest /></LayoutWrapper>} />
@@ -231,18 +221,6 @@ const AuthenticatedApp = () => {
       <Route path="/ValuesCompassResults" element={<LayoutWrapper currentPageName="ValuesCompassResults"><ValuesCompassResults /></LayoutWrapper>} />
       <Route path="/FrameworkTypes/:frameworkId" element={<LayoutWrapper currentPageName="FrameworkTypes"><FrameworkTypes /></LayoutWrapper>} />
       <Route path="/FrameworkTypeDetail/:frameworkId/:typeId" element={<LayoutWrapper currentPageName="FrameworkTypeDetail"><FrameworkTypeDetail /></LayoutWrapper>} />
-      <Route path="/HexacoTypes" element={<LayoutWrapper currentPageName="HexacoTypes"><HexacoTypes /></LayoutWrapper>} />
-      <Route path="/DiscTypes" element={<LayoutWrapper currentPageName="DiscTypes"><DiscTypes /></LayoutWrapper>} />
-      <Route path="/HpiTypes" element={<LayoutWrapper currentPageName="HpiTypes"><HpiTypes /></LayoutWrapper>} />
-      <Route path="/SixteenpfTypes" element={<LayoutWrapper currentPageName="SixteenpfTypes"><SixteenpfTypes /></LayoutWrapper>} />
-      <Route path="/WellbeingTypes" element={<LayoutWrapper currentPageName="WellbeingTypes"><WellbeingTypes /></LayoutWrapper>} />
-      <Route path="/DiscTypeDetail" element={<LayoutWrapper currentPageName="DiscTypeDetail"><DiscTypeDetail /></LayoutWrapper>} />
-      <Route path="/HpiTypeDetail" element={<LayoutWrapper currentPageName="HpiTypeDetail"><HpiTypeDetail /></LayoutWrapper>} />
-      <Route path="/WellbeingTypeDetail" element={<LayoutWrapper currentPageName="WellbeingTypeDetail"><WellbeingTypeDetail /></LayoutWrapper>} />
-      <Route path="/BigFiveTraitDetail" element={<LayoutWrapper currentPageName="BigFiveTraitDetail"><BigFiveTraitDetail /></LayoutWrapper>} />
-      <Route path="/HexacoFactorDetail" element={<LayoutWrapper currentPageName="HexacoFactorDetail"><HexacoFactorDetail /></LayoutWrapper>} />
-      <Route path="/SixteenpfFactorDetail" element={<LayoutWrapper currentPageName="SixteenpfFactorDetail"><SixteenpfFactorDetail /></LayoutWrapper>} />
-      <Route path="/CompareScores" element={<LayoutWrapper currentPageName="CompareScores"><CompareScores /></LayoutWrapper>} />
       <Route path="/MyTypes" element={<LayoutWrapper currentPageName="MyTypes"><MyTypes /></LayoutWrapper>} />
 
       <Route path="/DevelopmentGoals" element={<LayoutWrapper currentPageName="DevelopmentGoals"><DevelopmentGoals /></LayoutWrapper>} />

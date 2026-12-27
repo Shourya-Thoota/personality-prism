@@ -16,34 +16,3 @@ export function consumeJustCompletedFramework() {
     return v || null;
   } catch (e) { return null; }
 }
-
-// For older AI Coach conversations that predate profile-labeling (no framework /
-// profile_label stored on their session row), try to infer the framework + a
-// human-readable label from the frozen [SYSTEM CONTEXT] primer that was
-// injected as the first message of the conversation. The primer reliably
-// contains a line like: The active profile the user is currently asking about
-// is: "MBTI: INFP-T". Returns null if no reliable label can be found.
-const LABEL_PREFIX_TO_FRAMEWORK = [
-  ['MBTI', 'mbti'],
-  ['Enneagram', 'enneagram'],
-  ['Big Five', 'bigfive'],
-  ['DISC', 'disc'],
-  ['HEXACO', 'hexaco'],
-  ['HPI', 'hpi'],
-  ['16PF', 'sixteenpf'],
-  ['Wellbeing', 'mmpi'],
-];
-
-export function inferProfileFromMessages(messages) {
-  if (!Array.isArray(messages)) return null;
-  const primer = messages.find((m) =>
-    m?.role === 'user' && typeof m?.content === 'string' && m.content.includes('[SYSTEM CONTEXT'));
-  if (!primer) return null;
-  const match = primer.content.match(/is currently asking about is:\s*"([^"]+)"/);
-  if (!match) return null;
-  const label = match[1].trim();
-  if (!label) return null;
-  const entry = LABEL_PREFIX_TO_FRAMEWORK.find(([prefix]) => label.startsWith(prefix));
-  if (!entry) return null;
-  return { framework: entry[1], label };
-}

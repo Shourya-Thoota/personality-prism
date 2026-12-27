@@ -3,17 +3,14 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { MOODS } from '@/components/test/MoodPicker';
 import { format } from 'date-fns';
+import { FRAMEWORKS } from '@/utils/frameworks';
 
-const ALL_TESTS = [
-  { key: 'mbti',       label: 'Four Preferences',    color: '#C0573B', bg: '#FBF1EC' },
-  { key: 'enneagram',  label: 'Nine Patterns',       color: '#D97706', bg: '#FEF3C7' },
-  { key: 'bigfive',    label: 'Big Five',            color: '#059669', bg: '#D1FAE5' },
-  { key: 'disc',       label: 'Communication',       color: '#2563EB', bg: '#DBEAFE' },
-  { key: 'hexaco',     label: 'Six-Domain',         color: '#DB2777', bg: '#FCE7F3' },
-  { key: 'hpi',        label: 'Workplace',          color: '#0891B2', bg: '#CFFAFE' },
-  { key: '16pf',       label: 'Detailed',          color: '#C0573B', bg: '#FBF1EC' },
-  { key: 'mmpi',       label: 'Wellbeing',         color: '#B45309', bg: '#FEF3C7' },
-];
+const ALL_TESTS = FRAMEWORKS.map((framework) => ({
+  key: framework.id,
+  label: framework.title.replace(/^Personality Prism /, ''),
+  color: framework.accent,
+  bg: `${framework.accent}18`,
+}));
 
 function formatDate(dateStr) {
   try { return format(new Date(dateStr), 'MMM d, yyyy'); }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { eq } from 'drizzle-orm';
 import {
-  aiConversations, aiUsageEvents, developmentGoals, frameworkResults, journalEntries, user,
+  aiConversations, aiUsageEvents, developmentGoals, frameworkResults, journalEntries, user, userProfiles,
 } from '../server/db/schema.js';
 import { startTestServer } from './helpers/api-harness.js';
 
@@ -65,54 +65,39 @@ test('GET /api/me creates the profile row and reports server-side access flags',
   });
 });
 
-test('PUT /api/profile/types replaces the list and rejects invalid entries', async () => {
+test('retired saved profile types cannot be written and old values stay intact', async () => {
   await withServer({}, async (server) => {
     await server.seedUser('user-a');
-    const saved = await server.request('/api/profile/types', {
-      method: 'PUT',
-      user: 'user-a',
-      body: { savedTypes: [{ system: 'mbti', value: 'INFJ' }, { system: 'bigfive', value: 'O-C-E-A-N' }] },
-    });
-    assert.equal(saved.status, 200);
-    assert.equal(saved.data.savedTypes.length, 2);
-    assert.equal(saved.data.savedTypes[0].system, 'mbti');
-    assert.ok(saved.data.savedTypes[0].id !== undefined);
-
-    const replaced = await server.request('/api/profile/types', {
-      method: 'PUT',
-      user: 'user-a',
-      body: { saved_types: [{ system: 'enneagram', value: '4w5' }] },
-    });
-    assert.deepEqual(replaced.data.savedTypes.map((entry) => entry.value), ['4w5']);
-
-    const merged = await server.request('/api/profile/types', {
-      method: 'PUT',
-      user: 'user-a',
-      body: { merge_system: 'mbti', saved_types: [{ system: 'mbti', value: 'ENFP' }] },
-    });
-    assert.deepEqual(merged.data.savedTypes.map((entry) => entry.value).sort(), ['4w5', 'ENFP']);
+    await server.request('/api/me', { user: 'user-a' });
+    const legacySaved = [{ id: 1, system: 'mbti', value: 'INTJ' }];
+    await server.db.update(userProfiles)
+      .set({ savedTypes: legacySaved })
+      .where(eq(userProfiles.userId, 'user-a'));
 
     for (const body of [
+      { savedTypes: [{ system: 'mbti', value: 'INFJ' }] },
+      { saved_types: [{ system: 'enneagram', value: '4w5' }] },
+      { merge_system: 'mbti', saved_types: [{ system: 'mbti', value: 'ENFP' }] },
       {},
-      { saved_types: [] , merge_system: 'unknown' },
-      { saved_types: [{ system: 'disc', value: 'D' }] },
-      { saved_types: [{ system: 'mbti', value: '' }] },
-      { saved_types: [{ system: 'mbti', value: 'x'.repeat(33) }] },
     ]) {
-      const invalid = await server.request('/api/profile/types', { method: 'PUT', user: 'user-a', body });
-      assert.equal(invalid.status, 400, JSON.stringify(body));
+      const rejected = await server.request('/api/profile/types', { method: 'PUT', user: 'user-a', body });
+      assert.equal(rejected.status, 410, JSON.stringify(body));
+      assert.equal(rejected.data.code, 'assessment_retired');
+      assert.match(rejected.data.error, /retired/i);
     }
 
     const me = await server.request('/api/me', { user: 'user-a' });
-    assert.deepEqual(me.data.profile.savedTypes.map((entry) => entry.value).sort(), ['4w5', 'ENFP']);
+    assert.deepEqual(me.data.profile.savedTypes, legacySaved);
+    const exported = await server.request('/api/account/export', { user: 'user-a' });
+    assert.deepEqual(exported.data.profile.savedTypes, legacySaved);
   });
 });
 
-test('personality results support several frameworks, filtering, and owner-only deletion', async () => {
+test('current personality results support creation, filtering, and owner-only deletion', async () => {
   await withServer({}, async (server) => {
     await server.seedUser('user-a');
     const created = [];
-    for (const [framework, type] of [['mbti', 'INFJ'], ['big_five', 'Open'], ['mbti', 'ENFP']]) {
+    for (const [framework, type] of [['trait_mosaic', 'Pattern Seeker'], ['decision_lens', 'Clear Lens'], ['trait_mosaic', 'Second Pattern']]) {
       const response = await server.request('/api/results', {
         method: 'POST',
         user: 'user-a',
@@ -130,10 +115,10 @@ test('personality results support several frameworks, filtering, and owner-only 
 
     const all = await server.request('/api/results', { user: 'user-a' });
     assert.equal(all.status, 200);
-    assert.deepEqual(all.data.results.map((row) => row.primaryTypeName), ['ENFP', 'Open', 'INFJ']);
+    assert.deepEqual(all.data.results.map((row) => row.primaryTypeName), ['Second Pattern', 'Clear Lens', 'Pattern Seeker']);
 
-    const filtered = await server.request('/api/results?framework=mbti', { user: 'user-a' });
-    assert.deepEqual(filtered.data.results.map((row) => row.primaryTypeName), ['ENFP', 'INFJ']);
+    const filtered = await server.request('/api/results?framework=trait_mosaic', { user: 'user-a' });
+    assert.deepEqual(filtered.data.results.map((row) => row.primaryTypeName), ['Second Pattern', 'Pattern Seeker']);
 
     const invalidFramework = await server.request('/api/results?framework=nope', { user: 'user-a' });
     assert.equal(invalidFramework.status, 400);
@@ -147,6 +132,64 @@ test('personality results support several frameworks, filtering, and owner-only 
     assert.equal(removed.status, 200);
     const remaining = await server.request('/api/results', { user: 'user-a' });
     assert.equal(remaining.data.results.length, 2);
+  });
+});
+
+test('retired assessment results reject new writes but old rows can be read, filtered, exported, and deleted', async () => {
+  await withServer({}, async (server) => {
+    await server.seedUser('user-a');
+    await server.seedUser('user-b');
+    await server.request('/api/me', { user: 'user-a' });
+    await server.db.update(userProfiles)
+      .set({ savedTypes: [{ id: 7, system: 'bigfive', value: 'O' }] })
+      .where(eq(userProfiles.userId, 'user-a'));
+
+    const retired = ['mbti', 'enneagram', 'big_five', 'disc', 'hexaco', 'hpi', 'sixteenpf', 'mmpi'];
+    for (const framework of retired) {
+      const rejected = await server.request('/api/results', {
+        method: 'POST',
+        user: 'user-a',
+        body: { framework, primaryTypeName: 'Should Not Save' },
+      });
+      assert.equal(rejected.status, 410, `${framework} must be rejected`);
+      assert.equal(rejected.data.code, 'assessment_retired');
+      assert.match(rejected.data.error, /retired/i);
+    }
+    assert.equal((await server.db.select().from(frameworkResults)).length, 0, 'rejected writes must not create rows');
+
+    const [legacyRow] = await server.db.insert(frameworkResults).values({
+      userId: 'user-a', framework: 'mbti', primaryTypeName: 'INTJ', percentages: { a: 50 },
+    }).returning();
+    const [otherLegacy] = await server.db.insert(frameworkResults).values({
+      userId: 'user-b', framework: 'big_five', primaryTypeName: 'Open',
+    }).returning();
+
+    const list = await server.request('/api/results', { user: 'user-a' });
+    assert.equal(list.status, 200);
+    assert.deepEqual(list.data.results.map((row) => row.primaryTypeName), ['INTJ']);
+
+    const filtered = await server.request('/api/results?framework=mbti', { user: 'user-a' });
+    assert.equal(filtered.status, 200);
+    assert.deepEqual(filtered.data.results.map((row) => row.id), [legacyRow.id]);
+    const filteredOther = await server.request('/api/results?framework=big_five', { user: 'user-a' });
+    assert.deepEqual(filteredOther.data.results, []);
+
+    const read = await server.request(`/api/results/${legacyRow.id}`, { user: 'user-a' });
+    assert.equal(read.status, 200);
+    assert.equal(read.data.result.framework, 'mbti');
+    assert.equal((await server.request(`/api/results/${legacyRow.id}`, { user: 'user-b' })).status, 404);
+    assert.equal((await server.request(`/api/results/${otherLegacy.id}`, { method: 'DELETE', user: 'user-a' })).status, 404);
+
+    const exported = await server.request('/api/account/export', { user: 'user-a' });
+    assert.equal(exported.status, 200);
+    assert.deepEqual(exported.data.data.frameworkResults.map((row) => row.framework), ['mbti']);
+    assert.deepEqual(exported.data.profile.savedTypes.map((entry) => entry.value), ['O']);
+    assert.doesNotMatch(exported.text, /big_five/);
+
+    const deleted = await server.request(`/api/results/${legacyRow.id}`, { method: 'DELETE', user: 'user-a' });
+    assert.equal(deleted.status, 200);
+    assert.deepEqual((await server.request('/api/results', { user: 'user-a' })).data.results, []);
+    assert.equal((await server.db.select().from(frameworkResults)).length, 1, 'other user row must remain');
   });
 });
 
@@ -224,7 +267,7 @@ test('conversations and saved insights complete a full owner-only lifecycle', as
       user: 'user-a',
       body: {
         conversationId: 'conv-1',
-        framework: 'mbti',
+        framework: 'trait_mosaic',
         messages: [
           { id: 'm1', role: 'user', content: 'How do I start?' },
           { id: 'm2', role: 'assistant', content: 'Start small.' },
@@ -297,7 +340,7 @@ test('one user cannot read, change, or delete another user\'s records', async ()
     await server.seedUser('user-b');
 
     const result = await server.request('/api/results', {
-      method: 'POST', user: 'user-b', body: { framework: 'disc', primaryTypeName: 'Steady' },
+      method: 'POST', user: 'user-b', body: { framework: 'trait_mosaic', primaryTypeName: 'Pattern Seeker' },
     });
     const journal = await server.request('/api/journal', {
       method: 'POST', user: 'user-b', body: { content: 'Private entry' },
@@ -380,10 +423,11 @@ test('data export contains only the caller\'s records and no credential material
   await withServer({}, async (server) => {
     await server.seedUser('user-a');
     await server.seedUser('user-b');
-    await server.request('/api/profile/types', {
-      method: 'PUT', user: 'user-a', body: { savedTypes: [{ system: 'mbti', value: 'INTJ' }] },
-    });
-    await server.request('/api/results', { method: 'POST', user: 'user-a', body: { framework: 'hexaco' } });
+    await server.request('/api/me', { user: 'user-a' });
+    await server.db.update(userProfiles)
+      .set({ savedTypes: [{ id: 1, system: 'mbti', value: 'INTJ' }] })
+      .where(eq(userProfiles.userId, 'user-a'));
+    await server.db.insert(frameworkResults).values({ userId: 'user-a', framework: 'hexaco' });
     await server.request('/api/journal', { method: 'POST', user: 'user-a', body: { content: 'My entry' } });
     await server.request('/api/goals', {
       method: 'POST', user: 'user-a', body: { title: 'Mine', category: 'focus', nextStep: 'Start' },
@@ -397,6 +441,7 @@ test('data export contains only the caller\'s records and no credential material
     assert.equal(response.data.account.id, 'user-a');
     assert.deepEqual(response.data.profile.savedTypes.map((entry) => entry.value), ['INTJ']);
     assert.equal(response.data.data.frameworkResults.length, 1);
+    assert.equal(response.data.data.frameworkResults[0].framework, 'hexaco');
     assert.equal(response.data.data.journalEntries.length, 1);
     assert.equal(response.data.data.developmentGoals.length, 1);
     assert.deepEqual(response.data.data.aiConversations, []);
@@ -414,7 +459,8 @@ test('account deletion removes every owned row, keeps other users, and clears co
     await server.seedUser('user-a');
     await server.seedUser('user-b');
     await server.request('/api/me', { user: 'user-a' });
-    await server.request('/api/results', { method: 'POST', user: 'user-a', body: { framework: 'mbti' } });
+    await server.db.insert(frameworkResults).values({ userId: 'user-a', framework: 'mbti', primaryTypeName: 'INTJ' });
+    await server.request('/api/results', { method: 'POST', user: 'user-a', body: { framework: 'trait_mosaic' } });
     await server.request('/api/journal', { method: 'POST', user: 'user-a', body: { content: 'Delete me' } });
     await server.request('/api/goals', {
       method: 'POST', user: 'user-a', body: { title: 'Delete me', category: 'focus', nextStep: 'Start' },
@@ -422,7 +468,7 @@ test('account deletion removes every owned row, keeps other users, and clears co
     await server.request('/api/ai/conversations', {
       method: 'POST', user: 'user-a', body: { conversationId: 'a-conv', messages: [] },
     });
-    await server.request('/api/results', { method: 'POST', user: 'user-b', body: { framework: 'mbti' } });
+    await server.db.insert(frameworkResults).values({ userId: 'user-b', framework: 'mbti' });
 
     const denied = await server.request('/api/account', { method: 'DELETE', user: 'user-a', body: {} });
     assert.equal(denied.status, 400);

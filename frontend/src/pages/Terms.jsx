@@ -17,7 +17,7 @@ export default function Terms() {
       id: 'service', label: 'The Service',
       body: (
         <div className="space-y-3">
-          <p>Personality Prism provides self-guided educational assessment experiences using familiar type, trait, motivation, workplace, behavior, and wellbeing concepts. It also offers an AI Coach and a private journal. All assessments and AI outputs are intended for self-awareness and personal growth only.</p>
+          <p>Personality Prism provides self-guided educational assessment experiences across eight Personality Prism frameworks covering traits, decision-making, emotions, goals, motivation, relationships, adaptability, and values. It also offers an AI Coach and a private journal. All assessments and AI outputs are intended for self-awareness and personal growth only.</p>
           <p><Strong>Not professional advice.</Strong> Results are not clinical, medical, or psychological diagnoses and must not replace evaluation or treatment by a qualified professional. If you are in crisis, contact a licensed professional or emergency services.</p>
         </div>
       ),
@@ -111,8 +111,8 @@ export default function Terms() {
     <LegalLayout
       icon={FileText}
       title="Terms of Use"
-      updated="Last updated: August 9, 2026"
-      subtitle="These Terms apply when you use the Personality web app. In these Terms, “we” and “us” refer to the provider of the Personality web app. By creating an account or using the service, you agree to these Terms."
+      updated="Last updated: December 27, 2026"
+      subtitle="These Terms apply when you use the Personality Prism web app. In these Terms, “we” and “us” refer to the provider of the Personality Prism web app. By creating an account or using the service, you agree to these Terms."
       sections={sections}
     />
   );

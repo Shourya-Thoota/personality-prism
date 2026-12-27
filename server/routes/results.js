@@ -3,10 +3,10 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { frameworkResults } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
-import { frameworkSchema, parse, parseId, optionalText } from '../lib/validation.js';
+import { currentFrameworkSchema, frameworkSchema, isRetiredFramework, parse, parseId, optionalText } from '../lib/validation.js';
 
 const createSchema = z.object({
-  framework: frameworkSchema,
+  framework: currentFrameworkSchema,
   scores: z.record(z.union([z.number(), z.string(), z.null()])).default({}),
   percentages: z.record(z.union([z.number(), z.string(), z.null()])).default({}),
   dimensionNames: z.record(z.string()).default({}),
@@ -37,6 +37,10 @@ export function createResultsRoutes({ db, requireAuth }) {
   });
 
   router.post('/results', requireAuth, async (req, res) => {
+    const requestedFramework = req.body && typeof req.body === 'object' ? req.body.framework : undefined;
+    if (isRetiredFramework(requestedFramework)) {
+      throw new HttpError(410, 'This assessment has been retired. New results cannot be saved.', 'assessment_retired');
+    }
     const body = parse(createSchema, req.body);
     const [row] = await db.insert(frameworkResults).values({
       userId: req.user.id,

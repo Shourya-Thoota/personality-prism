@@ -1,12 +1,10 @@
 import { Puzzle, Scale, Waves, Rocket, Flame, Handshake, Sprout, Compass } from 'lucide-react';
 
-// Canonical, customer-facing framework metadata for Personality.
+// Canonical, customer-facing framework metadata for Personality Prism.
 //
-// IMPORTANT: Protected third-party instrument names (MBTI, Myers–Briggs, Enneagram,
-// Riso–Hudson, NEO PI-R, HEXACO, 16PF, Cattell, Hogan/HPI, DISC, Marston, MMPI,
-// Personality Patterns Inventory) are NOT used in any public-facing label here.
-// Internal data identifiers (entity names, route component keys, question-bank ids)
-// are preserved in code and never surfaced to users from this module.
+// Only the current Personality Prism frameworks are listed here. Retired
+// assessment addresses are handled separately in App.jsx and never get
+// metadata or labels from this module.
 
 export const INTRO_TEXT =
   'Explore multiple lenses on personality—from preference patterns to broad traits and communication styles.';

@@ -83,7 +83,7 @@ test('coach returns a reply and enforces the request shape', async () => {
           { role: 'assistant', content: 'Tell me more.' },
           { role: 'user', content: 'I feel stuck at work.' },
         ],
-        contextText: 'Saved results: Four Preferences INFJ.',
+        contextText: 'Saved results: Trait Mosaic Pattern Seeker.',
         preferences: { tone: 'direct', detail: 'concise', focus: 'career', challenge: 'gentle' },
       },
     });
@@ -93,7 +93,8 @@ test('coach returns a reply and enforces the request shape', async () => {
     const sent = openai.calls.at(-1);
     assert.equal(sent.messages[0].role, 'system');
     assert.match(sent.messages[0].content, /Personality Prism AI Coach/);
-    assert.match(sent.messages[0].content, /Saved results: Four Preferences INFJ/);
+    assert.match(sent.messages[0].content, /Saved results: Trait Mosaic Pattern Seeker/);
+    assert.match(sent.messages[0].content, /never use retired assessment names/);
     assert.match(sent.messages[0].content, /direct and practical/);
     assert.deepEqual(sent.messages.slice(1).map((message) => message.role), ['user', 'assistant', 'user']);
 
@@ -124,7 +125,7 @@ test('journal prompts are normalized to three known categories', async () => {
   await withServer({ openai }, async (server) => {
     await server.seedUser('user-a');
     await grantAllAccess(server.db, 'user-a');
-    await server.db.insert(frameworkResults).values({ userId: 'user-a', framework: 'mbti', primaryTypeName: 'INTJ' });
+    await server.db.insert(frameworkResults).values({ userId: 'user-a', framework: 'trait_mosaic', primaryTypeName: 'Pattern Seeker' });
 
     const response = await server.request('/api/ai/journal-prompts', { method: 'POST', user: 'user-a', body: {} });
     assert.equal(response.status, 200, response.text);
@@ -133,7 +134,8 @@ test('journal prompts are normalized to three known categories', async () => {
       { text: 'Where did you grow?', category: 'reflection' },
       { text: 'What will you try tomorrow?', category: 'goal' },
     ]);
-    assert.match(openai.calls.at(-1).messages.at(-1).content, /latest Four Preferences result is INTJ/);
+    assert.match(openai.calls.at(-1).messages.at(-1).content, /latest Trait Mosaic result is Pattern Seeker/);
+    assert.doesNotMatch(openai.calls.at(-1).messages.at(-1).content, /Four Preferences|Big Five|INTJ/);
   });
 });
 
@@ -160,8 +162,19 @@ test('action studio needs an assessment, then saves the generated plan', async (
     assert.equal(noResults.status, 400);
     assert.equal(noResults.data.code, 'assessment_required');
 
+    // Saved rows from retired assessments are ignored: they cannot unlock the
+    // studio and they never reach the prompt.
     await server.db.insert(frameworkResults).values({
-      userId: 'user-a', framework: 'big_five', percentages: { openness: 70 },
+      userId: 'user-a', framework: 'big_five', primaryTypeName: 'Open', percentages: { openness: 70 },
+    });
+    const onlyRetired = await server.request('/api/ai/action-studio', {
+      method: 'POST', user: 'user-a', body: { mode: 'decision_mirror', situation: 'Should I change teams this year?' },
+    });
+    assert.equal(onlyRetired.status, 400);
+    assert.equal(onlyRetired.data.code, 'assessment_required');
+
+    await server.db.insert(frameworkResults).values({
+      userId: 'user-a', framework: 'trait_mosaic', primaryTypeName: 'Pattern Seeker', percentages: { EX: 70 },
     });
 
     const shortSituation = await server.request('/api/ai/action-studio', {
@@ -185,7 +198,8 @@ test('action studio needs an assessment, then saves the generated plan', async (
 
     const prompt = openai.calls.at(-1).messages.at(-1).content;
     assert.match(prompt, /PROFILE CONTEXT/);
-    assert.match(prompt, /Big Five/);
+    assert.match(prompt, /Trait Mosaic/);
+    assert.doesNotMatch(prompt, /Big Five|openness|Open/);
     assert.equal(openai.calls.at(-1).jsonSchema, true);
   });
 });
@@ -195,13 +209,42 @@ test('an incomplete AI plan is rejected instead of saved', async () => {
   await withServer({ openai }, async (server) => {
     await server.seedUser('user-a');
     await grantAllAccess(server.db, 'user-a');
-    await server.db.insert(frameworkResults).values({ userId: 'user-a', framework: 'mbti' });
+    await server.db.insert(frameworkResults).values({ userId: 'user-a', framework: 'trait_mosaic' });
     const response = await server.request('/api/ai/action-studio', {
       method: 'POST', user: 'user-a', body: { mode: 'weekly_reset', situation: 'Reset my evenings this week.' },
     });
     assert.equal(response.status, 502);
     assert.equal(response.data.code, 'ai_invalid_output');
     assert.equal((await server.db.select().from(savedAiInsights)).length, 0);
+  });
+});
+
+test('journal prompts ignore retired rows and never expose retired labels', async () => {
+  const openai = fakeOpenAI(() => JSON.stringify({
+    prompts: [{ text: 'What mattered today?', category: 'reflection' }],
+  }));
+  await withServer({ openai }, async (server) => {
+    await server.seedUser('user-a');
+    await grantAllAccess(server.db, 'user-a');
+    await server.db.insert(frameworkResults).values([
+      { userId: 'user-a', framework: 'mbti', primaryTypeName: 'INTJ' },
+      { userId: 'user-a', framework: 'big_five', primaryTypeName: 'Open', percentages: { openness: 70 } },
+    ]);
+
+    const general = await server.request('/api/ai/journal-prompts', { method: 'POST', user: 'user-a', body: {} });
+    assert.equal(general.status, 200, general.text);
+    const generalPrompt = openai.calls.at(-1).messages.at(-1).content;
+    assert.match(generalPrompt, /no completed Personality Prism assessment result/i);
+    assert.doesNotMatch(generalPrompt, /INTJ|Open|Four Preferences|Big Five/);
+
+    await server.db.insert(frameworkResults).values({
+      userId: 'user-a', framework: 'trait_mosaic', primaryTypeName: 'Pattern Seeker',
+    });
+    const grounded = await server.request('/api/ai/journal-prompts', { method: 'POST', user: 'user-a', body: {} });
+    assert.equal(grounded.status, 200, grounded.text);
+    const groundedPrompt = openai.calls.at(-1).messages.at(-1).content;
+    assert.match(groundedPrompt, /latest Trait Mosaic result is Pattern Seeker/);
+    assert.doesNotMatch(groundedPrompt, /INTJ|Four Preferences|Big Five/);
   });
 });
 

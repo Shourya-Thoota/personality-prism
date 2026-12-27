@@ -83,7 +83,7 @@ test('AI features call the native AI endpoints', async () => {
 test('every framework saves through the unified results client', async () => {
   const pages = (await sourceFiles(join(sourceRoot, 'pages')))
     .filter((file) => /Test\.jsx$/.test(file) && !/\/Test\.jsx$/.test(file));
-  assert.equal(pages.length, 16);
+  assert.equal(pages.length, 8);
   for (const page of pages) {
     const source = await readFile(page, 'utf8');
     assert.match(source, /saveResult\(/, `${page} must save through /api/results`);

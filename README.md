@@ -43,9 +43,13 @@ Each test shows one question per screen, auto-advances after you pick an
 answer, saves progress so you can leave and come back, and ends with a
 **See Results** summary. Results can be saved and shared as an image card.
 
-The repository also keeps the older assessment pages (Big Five, DISC, MBTI-style,
-Enneagram, 16PF, MMPI, HEXACO, HPI). Their routes stay live for existing deep
-links and saved results.
+The older assessments (Big Five, DISC, MBTI-style, Enneagram, 16PF, MMPI, HEXACO,
+HPI) are retired. Their old links show a simple "This test has been retired"
+page with a link to the current tests. Saved records from retired assessments
+still appear in Test History as "Retired assessment" with the date only.
+The server rejects new results for retired assessments with HTTP 410. Reading,
+exporting, and deleting old records still works, and no saved data or database
+schema was changed.
 
 ### AI Coach
 

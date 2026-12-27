@@ -19,14 +19,14 @@ import { FRAMEWORKS } from "@/utils/frameworks";
 import { useDismissOnEscape } from "@/hooks/useDismissOnEscape";
 
 const ASSESSMENT_RUNNER_PAGES = new Set([
-  'MBTITest',
-  'EnneagramTest',
-  'BigFiveTest',
-  'HexacoTest',
-  'SixteenpfTest',
-  'HpiTest',
-  'DiscTest',
-  'MmpiTest',
+  'TraitMosaicTest',
+  'DecisionLensTest',
+  'EmotionalNavigationTest',
+  'GoalMomentumTest',
+  'MotiveEngineTest',
+  'SocialSignatureTest',
+  'AdaptiveMindsetTest',
+  'ValuesCompassTest',
 ]);
 
 // Scroll to top on every route change

@@ -7,35 +7,24 @@ import { JSDOM } from 'jsdom';
 const source = (relativePath) =>
   readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
 
-const types = source('src/pages/Types.jsx');
+const frameworkTypes = source('src/pages/FrameworkTypes.jsx');
+const frameworkDetail = source('src/pages/FrameworkTypeDetail.jsx');
+const typesLayout = source('src/components/types/TypesPageLayout.jsx');
 
-function installMobileDom() {
+function installMobileDom(pathname = '/FrameworkTypes/trait_mosaic') {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
-    url: 'https://personalityprism.test/Types',
+    url: `https://personalityprism.test${pathname}`,
   });
   const exposed = [
-    'window',
-    'document',
-    'navigator',
-    'HTMLElement',
-    'HTMLAnchorElement',
-    'HTMLButtonElement',
-    'SVGElement',
-    'Element',
-    'Node',
-    'MutationObserver',
-    'Event',
-    'MouseEvent',
-    'getComputedStyle',
+    'window', 'document', 'navigator', 'HTMLElement', 'HTMLAnchorElement',
+    'HTMLButtonElement', 'SVGElement', 'Element', 'Node', 'MutationObserver',
+    'Event', 'MouseEvent', 'AbortController', 'AbortSignal',
+    'getComputedStyle', 'localStorage', 'sessionStorage',
   ];
   for (const name of exposed) {
     const value = name === 'window' ? dom.window : dom.window[name];
     if (value === undefined) continue;
-    Object.defineProperty(globalThis, name, {
-      configurable: true,
-      writable: true,
-      value,
-    });
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
   }
   const mediaQuery = {
     matches: true,
@@ -45,95 +34,83 @@ function installMobileDom() {
     removeListener() {},
   };
   dom.window.matchMedia = () => mediaQuery;
-  globalThis.requestAnimationFrame = (callback) => {
+  const requestAnimationFrame = (callback) => {
     const handle = setTimeout(() => callback(Date.now()), 0);
     handle.unref?.();
     return handle;
   };
+  globalThis.requestAnimationFrame = requestAnimationFrame;
   globalThis.cancelAnimationFrame = clearTimeout;
+  dom.window.requestAnimationFrame = requestAnimationFrame;
+  dom.window.cancelAnimationFrame = clearTimeout;
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   return dom;
 }
 
-test('Types has a distinct warm mobile layout with safe touch targets', () => {
-  const mobileStart = types.indexOf('data-types-variant="mobile"');
-  const desktopStart = types.indexOf('const filterBar =');
-  const mobile = types.slice(mobileStart, desktopStart);
-
-  assert.ok(mobileStart >= 0);
-  assert.ok(desktopStart > mobileStart);
-  assert.match(types, /const isMobileViewport = useMobileViewport\(\)/);
-  assert.match(types, /if \(isMobileViewport\) \{[\s\S]*?<MobileTypes/);
-  assert.match(mobile, /min-h-dvh/);
-  assert.match(mobile, /bg-cream/);
-  assert.match(mobile, /from-terracotta\/30 to-gold\/30 blur-3xl/);
-  const layout = source('src/Layout.jsx');
-  assert.match(layout, /safe-area-inset-top/);
-  assert.match(layout, /safe-area-inset-right/);
-  assert.match(layout, /safe-area-inset-bottom/);
-  assert.match(layout, /safe-area-inset-left/);
-  assert.match(mobile, /grid grid-cols-1 gap-4 sm:grid-cols-2/);
-  assert.match(mobile, /rounded-\[1\.75rem\][^"\n]*bg-card/);
-  assert.match(types, /min-h-12 min-w-0/);
-  assert.match(types, /aria-pressed=\{active\}/);
-  assert.match(mobile, /role="group" aria-label="Filter profiles by group"/);
-  assert.match(mobile, /text-espresso\/7[05]/);
-  assert.match(mobile, /min-h-12 w-full/);
+test('current framework type pages render every registered type through the shared layout', () => {
+  assert.match(frameworkTypes, /const \{ frameworkId \} = useParams\(\)/);
+  assert.match(frameworkTypes, /const framework = getFramework\(frameworkId\)/);
+  assert.match(frameworkTypes, /FRAMEWORK_TYPES\[frameworkId\]/);
+  assert.match(frameworkTypes, /<TypesPageLayout/);
+  assert.match(frameworkTypes, /href=\{`\/FrameworkTypeDetail\/\$\{framework\.id\}\/\$\{type\.id\}`\}/);
+  assert.match(frameworkTypes, /ctaLink=\{createPageUrl\(framework\.testPage\)\}/);
+  assert.doesNotMatch(frameworkTypes, /MBTITest|BigFiveTypes|EnneagramTypes|TypeDetail\?/);
+  assert.match(typesLayout, /export function TypeCard/);
+  assert.match(typesLayout, /if \(href\) return <Link to=\{href\} data-card-link className="block h-full">/);
 });
 
-test('Types retains the original desktop composition and data wiring', () => {
-  const desktop = types.slice(types.indexOf('const filterBar ='));
+test('framework type detail pages stay touch friendly on mobile and use current framework data', () => {
+  assert.match(frameworkDetail, /const \{ frameworkId, typeId \} = useParams\(\)/);
+  assert.match(frameworkDetail, /FRAMEWORK_TYPES\[frameworkId\]/);
+  assert.match(frameworkDetail, /createPageUrl\(framework\.testPage\)/);
+  assert.match(frameworkDetail, /to=\{`\/FrameworkTypeDetail\/\$\{framework\.id\}\/\$\{t\.id\}`\}/);
+  assert.match(frameworkDetail, /to=\{`\/FrameworkTypeDetail\/\$\{framework\.id\}\/\$\{nextType\.id\}`\}/);
+  assert.match(frameworkDetail, /min-h-11 w-full min-w-0/);
+  assert.match(frameworkDetail, /md:min-h-0 md:w-auto md:rounded-xl/);
+  assert.doesNotMatch(frameworkDetail, /famousPeople|Best Matches|Good Matches|May Need Work|Often Matched|Also Connects/);
 
-  assert.match(desktop, /<TypesPageLayout/);
-  assert.match(desktop, /title="The 16 Self-Reflection Profiles"/);
-  assert.match(desktop, /subtitle="Four Preference Pairs"/);
-  assert.match(desktop, /stats=\{typeStats\}/);
-  assert.match(desktop, /ctaLink=\{createPageUrl\('MBTITest'\)\}/);
-  assert.match(desktop, /<AnimatePresence mode="wait">/);
-  assert.match(desktop, /grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4/);
-  assert.match(types, /<TypeCard[\s\S]*?href=\{profileDetailUrl\(code\)\}/);
-  assert.match(types, /const \[activeGroup, setActiveGroup\] = useState\('all'\)/);
-  assert.match(types, /activeGroup === 'all'[\s\S]*?Object\.entries\(groupInfo\)[\s\S]*?\[\[activeGroup, groupInfo\[activeGroup\]\]\]/);
+  const allTypes = source('src/pages/AllTypes.jsx');
+  assert.match(allTypes, /data-all-types-variant="mobile"/);
+  assert.match(allTypes, /framework\.typesPage \|\| framework\.testPage/);
+  assert.match(allTypes, /METHODOLOGY_DISCLAIMER/);
 });
 
-test('mobile profile filters preserve all 16 routes and exact group filtering', async () => {
+test('the live FrameworkTypes page renders working type links for a current framework', async () => {
   const dom = installMobileDom();
   let cleanupView = () => {};
   try {
-    const { cleanup, fireEvent, render, waitFor } = await import('@testing-library/react');
+    const { cleanup, render } = await import('@testing-library/react');
     cleanupView = cleanup;
-    const { MemoryRouter } = await import('react-router-dom');
-    const { default: Types } = await import('../src/pages/Types.jsx');
+    const { MemoryRouter, Route, Routes } = await import('react-router-dom');
+    const { default: FrameworkTypes } = await import('../src/pages/FrameworkTypes.jsx');
+    const { FRAMEWORK_TYPES } = await import('../src/utils/frameworkTypesRegistry.js');
+    const expected = FRAMEWORK_TYPES.trait_mosaic.types;
     const view = render(
       React.createElement(
         MemoryRouter,
-        { initialEntries: ['/Types'] },
-        React.createElement(Types),
+        { initialEntries: ['/FrameworkTypes/trait_mosaic'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, {
+            path: '/FrameworkTypes/:frameworkId',
+            element: React.createElement(FrameworkTypes),
+          }),
+        ),
       ),
     );
 
-    const profileLinks = () => [...view.container.querySelectorAll('a[data-card-link]')];
-    assert.equal(profileLinks().length, 16);
-    assert.equal(view.getByRole('button', { name: 'All 16 profiles' }).getAttribute('aria-pressed'), 'true');
-
-    for (const groupName of ['Analysts', 'Diplomats', 'Sentinels', 'Explorers']) {
-      const button = view.getByRole('button', { name: groupName });
-      fireEvent.click(button);
-      await waitFor(() => assert.equal(profileLinks().length, 4));
-      assert.equal(button.getAttribute('aria-pressed'), 'true');
-      for (const link of profileLinks()) {
-        assert.match(link.getAttribute('href'), /^\/TypeDetail\?profile=/);
-        assert.doesNotMatch(link.getAttribute('href'), /[?&]type=/);
-      }
+    const links = [...view.container.querySelectorAll('a[data-card-link]')];
+    assert.ok(links.length >= expected.length, `expected at least ${expected.length} type links, found ${links.length}`);
+    for (const type of expected) {
+      const href = `/FrameworkTypeDetail/trait_mosaic/${type.id}`;
+      const matching = links.find((a) => a.getAttribute('href') === href);
+      assert.ok(matching, `card for ${type.id} must link to ${href}`);
+      matching.focus();
+      assert.equal(document.activeElement, matching, `card for ${type.id} must receive keyboard focus`);
+      matching.blur();
     }
-
-    fireEvent.click(view.getByRole('button', { name: 'All 16 profiles' }));
-    await waitFor(() => assert.equal(profileLinks().length, 16));
-    assert.equal(view.getByRole('link', { name: /All Frameworks/i }).getAttribute('href'), '/AllTypes');
-    assert.equal(
-      view.getByRole('link', { name: 'Take the Four Preferences Profile' }).getAttribute('href'),
-      '/MBTITest',
-    );
   } finally {
     cleanupView();
     dom.window.close();

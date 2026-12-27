@@ -26,8 +26,8 @@ function configuredWebsitePricingUrl(plan) {
 }
 
 const FREE_FEATURES = [
-  'Browse all 16 preference profiles',
-  'Use the Types explorer',
+  'Browse all 8 current assessments',
+  'Explore the framework overviews and type guides',
   'Read the framework guides',
 ];
 
@@ -62,7 +62,7 @@ const FAQS = [
   },
   {
     q: 'Do I need to create an account?',
-    a: "You can explore the Types pages and read every framework overview without an account. To take the full tests and access your results, you'll need to sign up — it's free and takes 30 seconds.",
+    a: "You can read every framework overview on the All Frameworks page without an account. Signing up is free if you want to browse the current assessments and type guides; to take the full tests and access your results, choose the $1 Tests plan or the $2.99/month All-Access plan.",
   },
   {
     q: 'Can I retake the tests?',
@@ -268,7 +268,7 @@ function MobilePricing({
             <div className="my-5 h-px bg-border" />
             <MobileFeatureList features={FREE_FEATURES} />
             <Button asChild variant="outline" className="mt-6 min-h-12 w-full rounded-full border-espresso/20 bg-cream text-base font-semibold text-espresso hover:bg-terracotta/5">
-              <Link to={createPageUrl('Types')}>Start exploring</Link>
+              <Link to={createPageUrl('Test')}>Start exploring</Link>
             </Button>
           </article>
 
@@ -606,7 +606,7 @@ export default function Pricing() {
               ))}
             </ul>
             <hr className="border-border mb-6" />
-            <Link to={createPageUrl('Types')}>
+            <Link to={createPageUrl('Test')}>
               <Button variant="outline" className="w-full h-11 border-terracotta/30 text-terracotta hover:bg-terracotta/10 rounded-xl font-semibold">
                 Start Exploring
               </Button>

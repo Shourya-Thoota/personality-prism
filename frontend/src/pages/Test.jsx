@@ -7,7 +7,6 @@ import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Compass, CreditCard, F
 import { Button } from "@/components/ui/button";
 import { api, apiErrorMessage } from '@/lib/apiClient';
 import PaymentMethodModal from "@/components/PaymentMethodModal";
-import TestPreviewModal, { hasPreviewContent } from "@/components/TestPreviewModal";
 import MobileAppNotice from "@/components/MobileAppNotice";
 import MethodologyDisclaimer from "@/components/MethodologyDisclaimer";
 import { isMobileApp } from "@/utils/mobileApp";
@@ -39,7 +38,7 @@ const PROGRESS_KEYS = {
   values_compass: 'values_compass_test_progress',
 };
 
-function ActiveTestCard({ test, index, hasPaid, onPreview, progress }) {
+function ActiveTestCard({ test, index, hasPaid, onUnlock, progress }) {
   const Icon = test.icon;
 
   const cardInner = (
@@ -74,9 +73,9 @@ function ActiveTestCard({ test, index, hasPaid, onPreview, progress }) {
       ) : (
         <button
           type="button"
-          aria-label={`Preview the ${test.title} assessment`}
+          aria-label={`Unlock the ${test.title} assessment`}
           className="h-full w-full block text-left bg-transparent border-0 p-0 m-0 group cursor-pointer opacity-75 rounded-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
-          onClick={() => onPreview(test.id)}
+          onClick={onUnlock}
         >
           {cardInner}
         </button>
@@ -92,7 +91,6 @@ export default function Test() {
   const [loading, setLoading] = useState(true);
   const [subscribed, setSubscribed] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [previewTest, setPreviewTest] = useState(null);
   const [user, setUser] = useState(null);
   const [checkoutState, setCheckoutState] = useState('idle');
   const [checkoutError, setCheckoutError] = useState('');
@@ -185,17 +183,6 @@ export default function Test() {
     setShowPaymentModal(true);
   };
 
-  // Only some tests have authored preview content (see TestPreviewModal's
-  // TEST_DATA). For the rest, skip straight to the unlock flow instead of
-  // opening an empty preview dialog.
-  const handlePreview = (testId) => {
-    if (hasPreviewContent(testId)) {
-      setPreviewTest(testId);
-    } else {
-      handleUnlockClick();
-    }
-  };
-
   const justPaid = checkoutState === 'success';
 
   const progressByTest = Object.fromEntries(ACTIVE_TESTS.map((test) => {
@@ -212,13 +199,6 @@ export default function Test() {
       {showPaymentModal && !mobileApp && (
         <PaymentMethodModal
           onClose={() => setShowPaymentModal(false)}
-        />
-      )}
-      {previewTest && (
-        <TestPreviewModal
-          testId={previewTest}
-          onClose={() => setPreviewTest(null)}
-          onUnlock={() => { setPreviewTest(null); handleUnlockClick(); }}
         />
       )}
       <div className="max-w-6xl mx-auto">
@@ -376,7 +356,7 @@ export default function Test() {
         {/* Active tests */}
         <div className="mb-8 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
           {ACTIVE_TESTS.map((test, i) => (
-            <ActiveTestCard key={test.id} test={test} index={i} hasPaid={hasPaid} progress={progressByTest[test.id]} onPreview={handlePreview} />
+            <ActiveTestCard key={test.id} test={test} index={i} hasPaid={hasPaid} progress={progressByTest[test.id]} onUnlock={handleUnlockClick} />
           ))}
         </div>
 

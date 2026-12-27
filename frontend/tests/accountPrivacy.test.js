@@ -77,8 +77,8 @@ test('every route is classified: public routes precede ProtectedRoute; protected
   ];
   const PROTECTED = [
     '/Profile', '/Settings', '/Journal', '/TestHistory', '/MyTypes',
-    '/AICoach', '/AIHub', '/PaymentInfo', '/CompareScores',
-    '/AIActionStudio', '/DevelopmentGoals', '/HexacoTest', '/MmpiResults',
+    '/AICoach', '/AIHub', '/PaymentInfo',
+    '/AIActionStudio', '/DevelopmentGoals', '/TraitMosaicTest', '/TraitMosaicResults',
   ];
 
   for (const p of PUBLIC) {
@@ -90,6 +90,17 @@ test('every route is classified: public routes precede ProtectedRoute; protected
     const idx = app.indexOf(`<Route path="${p}"`);
     assert.ok(idx > protectedIdx, `${p} must be protected (inside ProtectedRoute)`);
   }
+
+  // Retired assessment addresses (including the old comparison and question
+  // analysis pages) are registered by the retired-route map inside ProtectedRoute.
+  const retiredMapIdx = app.indexOf('RETIRED_ASSESSMENT_ROUTES.map');
+  assert.ok(retiredMapIdx > protectedIdx, 'retired assessment routes must be inside ProtectedRoute');
+  const retiredStart = app.indexOf('const RETIRED_ASSESSMENT_ROUTES = [');
+  const retiredBlock = app.slice(retiredStart, app.indexOf('];', retiredStart));
+  for (const p of ['/CompareScores', '/QuestionAnalysis', '/HexacoTest', '/MmpiResults', '/MBTITest', '/Types']) {
+    assert.ok(retiredBlock.includes(`'${p}'`), `${p} must be registered as a protected retired assessment route`);
+  }
+
   const loopIdx = app.indexOf('Object.entries(Pages)');
   assert.ok(loopIdx > protectedIdx, 'pagesConfig loop pages are gated by ProtectedRoute');
 });
@@ -251,7 +262,7 @@ test('private history and AI context queries use immutable user IDs instead of e
   }
 
   const clientPaths = [
-    'src/components/profile/BigFiveProfileSection.jsx',
+    'src/pages/MyTypes.jsx',
     'src/pages/AICoach.jsx',
     'src/pages/Journal.jsx',
     'src/pages/TestHistory.jsx',
