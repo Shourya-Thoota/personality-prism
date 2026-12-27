@@ -14,43 +14,31 @@ test('mobile foundations enforce dynamic height, readable body copy, and touch t
   assert.match(css, /overflow-x:\s*clip/);
 });
 
-test('remaining result and history screens use calm mobile cards while restoring desktop sizing', () => {
-  for (const file of ['src/pages/BigFiveResults.jsx', 'src/pages/EnneagramResults.jsx']) {
+test('current result, history, and framework detail screens stay calm on mobile and restore desktop sizing', () => {
+  for (const file of ['src/pages/TraitMosaicResults.jsx', 'src/pages/ValuesCompassResults.jsx']) {
     const page = source(file);
-    assert.match(page, /min-h-dvh[^"\n]*md:min-h-screen/);
-    assert.match(page, /from-terracotta\/30 to-gold\/30[^"\n]*md:hidden/);
-    assert.match(page, /min-h-12[^"\n]*bg-espresso[^"\n]*md:min-h-0[^"\n]*md:bg-terracotta/);
-    assert.match(page, /md:rounded-3xl[^"\n]*md:border-border[^"\n]*md:p-8/);
+    assert.match(page, /min-h-dvh bg-cream[^"\n]*md:min-h-screen/);
+    assert.match(page, /min-h-12[^"\n]*md:min-h-0[^"\n]*md:bg-terracotta/);
+    assert.match(page, /md:rounded-2xl[^"\n]*md:hover:bg-terracotta/);
   }
 
   const summary = source('src/components/results/TestSummaryTable.jsx');
   const history = source('src/pages/TestHistory.jsx');
+  assert.match(summary, /from '@\/utils\/frameworks'/);
   assert.match(summary, /divide-y divide-espresso\/10 md:hidden/);
   assert.match(summary, /<table className="hidden w-full text-sm md:table">/);
   assert.match(summary, /min-h-\[76px\]/);
   assert.match(history, /min-h-dvh[^"\n]*md:min-h-screen/);
-  assert.match(history, /bg-card[^"\n]*md:bg-gradient-to-br/);
-});
+  assert.match(history, /RETIRED_LABEL = 'Retired assessment'/);
+  assert.match(history, /data-retired-result="true"/);
 
-test('detail navigation stays touch friendly and never squeezes long labels on mobile', () => {
-  const detailFiles = [
-    'src/pages/TypeDetail.jsx',
-    'src/pages/EnneagramTypeDetail.jsx',
-    'src/pages/BigFiveTraitDetail.jsx',
-    'src/pages/HexacoFactorDetail.jsx',
-    'src/pages/SixteenpfFactorDetail.jsx',
-    'src/pages/HpiTypeDetail.jsx',
-    'src/pages/DiscTypeDetail.jsx',
-    'src/pages/WellbeingTypeDetail.jsx',
-  ];
-
-  for (const file of detailFiles) {
-    const page = source(file);
-    assert.match(page, /flex flex-col gap-2 border-t[^"\n]*md:flex-row/);
-    assert.match(page, /min-h-11 w-full min-w-0/);
-    assert.doesNotMatch(page, /hidden sm:flex/);
-    assert.match(page, /inline-flex min-h-11[^"\n]*md:min-h-0/);
-  }
+  const detail = source('src/pages/FrameworkTypeDetail.jsx');
+  assert.match(detail, /const \{ frameworkId, typeId \} = useParams\(\)/);
+  assert.match(detail, /min-h-11 w-full min-w-0/);
+  assert.match(detail, /md:min-h-0 md:w-auto md:rounded-xl/);
+  assert.match(detail, /md:rounded-none md:px-0/);
+  assert.match(detail, /createPageUrl\(framework\.testPage\)/);
+  assert.doesNotMatch(detail, /hidden sm:flex/);
 });
 
 test('mobile secondary hubs avoid desktop sidebars and horizontal chip rows', () => {

@@ -11,11 +11,15 @@ import PaywallGate from '@/components/PaywallGate';
 import AppLogo from '@/components/AppLogo';
 import AuthScene from '@/components/auth/AuthScene';
 import { consumeJustCompletedFramework } from '@/utils/aiCoachActive';
+import { FRAMEWORKS, getFramework } from '@/utils/frameworks';
 import { loadCoachPreferences } from '@/utils/coachPreferences';
 import { loadMyAccess } from '@/utils/access';
 import { useAuth } from '@/lib/AuthContext';
 import { useDismissOnEscape } from '@/hooks/useDismissOnEscape';
 import useMobileViewport from '@/hooks/useMobileViewport';
+
+const CURRENT_FRAMEWORK_IDS = new Set(FRAMEWORKS.map((framework) => framework.id));
+const isCurrentFramework = (id) => CURRENT_FRAMEWORK_IDS.has(id);
 
 const SUGGESTIONS = [
   { icon: Brain, text: "How can I use my latest result at work?" },
@@ -999,8 +1003,15 @@ export default function AICoach() {
   const [sendError, setSendError] = useState('');
   const messagesEndRef = useRef(null);
 
-  const selectedProfile = profiles.find(p => p.framework === selectedFramework) || profiles[0] || null;
-  const activeProfileLabel = conversation?.profile_label || selectedProfile?.label || null;
+  const conversationIsRetired = Boolean(conversation?.framework && !isCurrentFramework(conversation.framework));
+  const selectedProfile = profiles.find(p => p.framework === selectedFramework)
+    || (selectedFramework && isCurrentFramework(selectedFramework)
+      ? { framework: selectedFramework, label: getFramework(selectedFramework)?.title || null }
+      : null)
+    || (selectedFramework ? null : profiles[0] || null);
+  // Old conversations keep their saved message text, but a retired framework
+  // never supplies an active profile label.
+  const activeProfileLabel = conversationIsRetired ? null : (selectedProfile?.label || null);
 
   // Every new chat is stored directly in an owner-scoped ai_conversations row.
   // context_text/memory_text are attached to the returned object as
@@ -1070,7 +1081,7 @@ export default function AICoach() {
     const loadedSession = needsIdRepair ? { ...session, messages: normalized } : session;
     setConversation(loadedSession);
     setMessages(normalized);
-    if (session.framework) setSelectedFramework(session.framework);
+    if (session.framework && isCurrentFramework(session.framework)) setSelectedFramework(session.framework);
 
     if (needsIdRepair) {
       try {
@@ -1085,11 +1096,13 @@ export default function AICoach() {
     // Neither field is persisted on ai_conversations (see createFreshConversation) —
     // a resumed session needs both rehydrated before the next send() can ground a reply.
     let contextText = '';
-    try {
-      const res = await fetchCoachContext(session.framework || null, authUser?.full_name);
-      contextText = res?.context || '';
-    } catch {
-      // send() still works without it; the coach just has less personalization.
+    if (!session.framework || isCurrentFramework(session.framework)) {
+      try {
+        const res = await fetchCoachContext(session.framework || null, authUser?.full_name);
+        contextText = res?.context || '';
+      } catch {
+        // send() still works without it; the coach just has less personalization.
+      }
     }
     const memoryText = await fetchMemoryText();
     setConversation((current) => (current?.id === loadedSession.id
@@ -1211,13 +1224,14 @@ export default function AICoach() {
     }
   };
 
-  const FRAMEWORK_DISPLAY = {
-    mbti: 'Four Preferences', enneagram: 'Nine Motivation Patterns', bigfive: 'Big Five Trait Profile', disc: 'Four Communication Styles',
-    hexaco: 'Six-Domain Traits', hpi: 'Workplace Traits', sixteenpf: 'Detailed Traits', mmpi: 'Wellbeing Self-Reflection',
+  // Per-conversation label for the History list. Sessions tied to a framework
+  // that is no longer current show a neutral label and never the old name.
+  const sessionProfileText = (s) => {
+    if (!s?.framework || !isCurrentFramework(s.framework)) return 'Earlier conversation';
+    if (s.profile_label) return s.profile_label;
+    const framework = getFramework(s.framework);
+    return framework ? `${framework.title} conversation` : 'Earlier conversation';
   };
-  // Per-conversation profile label for the History list — snapshot stored at creation.
-  const sessionProfileText = (s) =>
-    s?.profile_label || (s?.framework && FRAMEWORK_DISPLAY[s.framework] && `${FRAMEWORK_DISPLAY[s.framework]} conversation`) || 'Earlier conversation';
 
   const formatSessionLabel = (s) => {
     try {
@@ -1289,11 +1303,21 @@ export default function AICoach() {
       // Cloud Function deploy pending (Blaze upgrade) — this rejects
       // ('functions/not-found') until aiCoachReply is deployed, caught below
       // exactly like every other failure of this call already was.
+      // A resumed conversation from a retired assessment keeps its saved
+      // message text, but it must not feed old framework labels back to the
+      // model or claim a retired framework as the active one.
+      const retiredActiveSession = Boolean(activeSession.framework && !isCurrentFramework(activeSession.framework));
+      const backendFramework = activeSession.framework && isCurrentFramework(activeSession.framework)
+        ? activeSession.framework
+        : (selectedFramework && isCurrentFramework(selectedFramework) ? selectedFramework : null);
+      const backendHistory = retiredActiveSession
+        ? withUserMessage.filter((message) => message.id === userMessage.id)
+        : withUserMessage;
       const response = await callAiCoachReply({
         contextText: activeSession.context_text || '',
         memoryText: activeSession.memory_text || '',
-        framework: activeSession.framework || selectedFramework || null,
-        messages: messagesForBackend(withUserMessage),
+        framework: backendFramework,
+        messages: messagesForBackend(backendHistory),
         preferences: loadCoachPreferences(),
       });
       const reply = String(response?.reply || '').trim();

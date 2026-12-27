@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 const STATS = [
   { value: '8', label: 'Educational assessments' },
   { value: '~8', label: 'Minutes per test' },
-  { value: '16', label: 'Type preference profiles' },
+  { value: '53', label: 'Type profiles across frameworks' },
   { value: '1', label: 'Private account' },
 ];
 

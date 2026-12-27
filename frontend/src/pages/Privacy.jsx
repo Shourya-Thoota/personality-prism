@@ -18,7 +18,7 @@ export default function Privacy() {
       body: (
         <div className="space-y-3">
           <p><Strong>Account information:</Strong> Your name and email address when you create an account.</p>
-          <p><Strong>Test responses & results:</Strong> Your answers across type preference, motivation, trait, workplace, behavioral-style, and wellbeing assessments; the resulting profiles and scores; and any mood you share while taking a test.</p>
+          <p><Strong>Test responses & results:</Strong> Your answers across the Personality Prism assessments; the resulting profiles and scores; and any mood you share while taking a test.</p>
           <p><Strong>Journal entries:</Strong> Any reflections you voluntarily save in the journal feature.</p>
           <p><Strong>AI Coach conversations:</Strong> The messages you send to the AI Coach and the responses it generates, which may reference your saved results to personalize insights.</p>
           <p><Strong>AI Action Studio plans:</Strong> The generated plans you request are saved privately to your account so you can revisit or delete them.</p>
@@ -112,8 +112,8 @@ export default function Privacy() {
     <LegalLayout
       icon={Shield}
       title="Privacy Policy"
-      updated="Last updated: August 7, 2026"
-      subtitle="This policy explains what information we collect through the Personality web app, how we use it, and the choices you have."
+      updated="Last updated: December 27, 2026"
+      subtitle="This policy explains what information we collect through the Personality Prism web app, how we use it, and the choices you have."
       sections={sections}
     />
   );

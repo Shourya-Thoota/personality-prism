@@ -10,6 +10,8 @@
 - A comment asserting ownership is **not** treated as proof; undocumented content is marked **UNVERIFIED — DO NOT SELL**.
 - Status categories used: `DOCUMENTED ORIGINAL`, `DOCUMENTED LICENSED`, `DOCUMENTED PUBLIC DOMAIN`, `UNVERIFIED — DO NOT SELL`.
 
+> **Retirement note — 2026-12-27:** The eight assessments recorded in this inventory (internal ids `mbti`, `enneagram`, `big_five`, `disc`, `hexaco`, `hpi`, `sixteenpf`, `mmpi`) were retired from the Personality Prism app on 2026-12-27. Their question banks, result data, pages, and scoring code were removed from the repository, and new submissions for them are rejected. This note records the removal only. It does not change any status in this inventory and makes no claim of clearance, validation, or licensing. Saved user records remain in the database for read, export, and deletion only.
+
 > Renaming a product does **not** resolve rights in questions, scoring, norms, report language, type-description text, or trademarks. Several question banks explicitly state they follow a named third-party "blueprint" while also claiming original wording — the *structure, factor names, facet labels, and scale names* are still derived from proprietary or trademarked instruments.
 
 ---

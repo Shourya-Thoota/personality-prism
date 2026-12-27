@@ -99,8 +99,11 @@ test('AI Coach keeps chat, storage, paywall, and AI integration logic shared', (
     'user save, AI reply, and assistant save ordering must remain unchanged');
   assert.match(send, /contextText: activeSession\.context_text \|\| ''/);
   assert.match(send, /memoryText: activeSession\.memory_text \|\| ''/);
-  assert.match(send, /framework: activeSession\.framework \|\| selectedFramework \|\| null/);
-  assert.match(send, /messages: messagesForBackend\(withUserMessage\)/);
+  assert.match(send, /const retiredActiveSession = Boolean\(activeSession\.framework && !isCurrentFramework\(activeSession\.framework\)\)/);
+  assert.match(send, /const backendFramework = activeSession\.framework && isCurrentFramework\(activeSession\.framework\)/);
+  assert.match(send, /framework: backendFramework/);
+  assert.match(send, /const backendHistory = retiredActiveSession/);
+  assert.match(send, /messages: messagesForBackend\(backendHistory\)/);
   assert.match(send, /preferences: loadCoachPreferences\(\)/);
   assert.doesNotMatch(send, /base44\.functions\.invoke\('aiCoach'/, 'reply mode must no longer call the Base44 aiCoach function');
   assert.match(coach, /if \(e\.key === 'Enter' && !e\.shiftKey\) \{ e\.preventDefault\(\); send\(\); \}/);

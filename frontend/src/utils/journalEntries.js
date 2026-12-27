@@ -1,6 +1,8 @@
 import { api } from '@/lib/apiClient';
-import { mapJournalEntry, mapResult } from '@/lib/apiMappers';
-import { journalEntryPayload } from '@/lib/apiMappers';
+import { journalEntryPayload, mapJournalEntry, mapResult } from '@/lib/apiMappers';
+import { FRAMEWORKS } from '@/utils/frameworks';
+
+const CURRENT_FRAMEWORK_IDS = new Set(FRAMEWORKS.map((framework) => framework.id));
 
 export async function listJournalEntries(limit = 100) {
   const data = await api.get('/journal');
@@ -22,9 +24,12 @@ export async function deleteJournalEntry(id) {
   return true;
 }
 
-// Tags a new journal entry with the user's most recently completed type.
+// Tags a new journal entry with the user's most recently completed current
+// framework type. Saved rows from retired assessments are skipped.
 export async function fetchLatestPersonalityType(_userId) {
   const data = await api.get('/results');
-  const first = mapResult(data?.results?.[0]);
-  return first?.primary_type_name || null;
+  const latest = (data?.results ?? [])
+    .map(mapResult)
+    .find((row) => row && CURRENT_FRAMEWORK_IDS.has(row.framework));
+  return latest?.primary_type_name || null;
 }

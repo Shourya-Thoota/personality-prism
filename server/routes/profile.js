@@ -1,13 +1,10 @@
 import { Router } from 'express';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { user, userProfiles } from '../db/schema.js';
+import { user } from '../db/schema.js';
 import { loadAccess } from '../lib/access.js';
-import { ensureProfile } from '../lib/profile.js';
 import { HttpError } from '../lib/errors.js';
 import { parse } from '../lib/validation.js';
-
-const SAVED_TYPE_SYSTEMS = ['mbti', 'enneagram', 'bigfive'];
 
 // No volume or object storage is available, so avatars are stored directly on
 // user.image as a data URL. 250 KB decoded keeps rows small; the 350,000 char
@@ -20,22 +17,6 @@ const AVATAR_DATA_URL_PATTERN = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9
 const avatarBodySchema = z.object({
   avatar: z.string().trim().min(1).max(MAX_AVATAR_DATA_URL_LENGTH),
 });
-
-const savedTypeSchema = z.object({
-  id: z.union([z.number(), z.string().max(40)]).optional(),
-  system: z.enum(SAVED_TYPE_SYSTEMS),
-  value: z.string().trim().min(1).max(32),
-});
-
-const typesBodySchema = z.object({
-  saved_types: z.array(savedTypeSchema).max(50).optional(),
-  savedTypes: z.array(savedTypeSchema).max(50).optional(),
-  merge_system: z.enum(SAVED_TYPE_SYSTEMS).optional(),
-  mergeSystem: z.enum(SAVED_TYPE_SYSTEMS).optional(),
-}).refine(
-  (value) => Array.isArray(value.saved_types ?? value.savedTypes),
-  { message: 'savedTypes is required' },
-);
 
 function currentUser(user) {
   return {
@@ -72,35 +53,11 @@ export function createProfileRoutes({ db, env, requireAuth }) {
     });
   });
 
-  // Replaces save-profile-types. Only the caller's own saved types are written.
-  router.put('/profile/types', requireAuth, async (req, res) => {
-    const body = parse(typesBodySchema, req.body);
-    const incoming = body.saved_types ?? body.savedTypes;
-    const mergeSystem = body.merge_system ?? body.mergeSystem ?? null;
-    const profile = await ensureProfile(db, req.user);
-    const current = Array.isArray(profile.savedTypes) ? profile.savedTypes : [];
-
-    const sanitize = (entries) => entries.slice(0, 50).map((entry, index) => ({
-      id: entry.id ?? Date.now() + index,
-      system: entry.system,
-      value: entry.value,
-    }));
-
-    let nextTypes;
-    if (mergeSystem) {
-      const others = current.filter((entry) => entry?.system !== mergeSystem);
-      const replacement = incoming.find((entry) => entry.system === mergeSystem);
-      nextTypes = replacement ? [...others, ...sanitize([replacement])] : others;
-    } else {
-      nextTypes = sanitize(incoming);
-    }
-
-    const [updated] = await db.update(userProfiles)
-      .set({ savedTypes: nextTypes, updatedAt: new Date() })
-      .where(eq(userProfiles.userId, req.user.id))
-      .returning();
-    if (!updated) throw new HttpError(404, 'Profile not found');
-    res.json({ savedTypes: nextTypes });
+  // Saved profile types belonged only to the retired assessments. Old values
+  // stay untouched in user_profiles.saved_types and in the account export, but
+  // no new value can be written.
+  router.put('/profile/types', requireAuth, async (_req, _res) => {
+    throw new HttpError(410, 'Saved profile types belong to retired assessments and can no longer be changed.', 'assessment_retired');
   });
 
   // Stores a resized, client-compressed avatar as a data URL. Google sign-in

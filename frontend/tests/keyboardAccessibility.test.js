@@ -26,21 +26,16 @@ function installDom() {
 
 test('the locked assessment card is a native button, not a non-semantic clickable div', () => {
   const t = source('src/pages/Test.jsx');
-  // The old non-semantic clickable card is gone.
-  assert.doesNotMatch(
-    t,
-    /<div className="h-full group cursor-pointer opacity-75" onClick=\{\(\) => onPreview/,
-    'locked assessment card must not be a clickable div',
-  );
-  // The locked branch renders a native <button type="button"> that activates onPreview.
+  // The legacy preview modal and its clickable-div card are gone.
+  assert.doesNotMatch(t, /TestPreviewModal|hasPreviewContent|handlePreview|onPreview/);
+  // The locked branch renders a native <button type="button"> that opens the unlock flow.
   assert.match(
     t,
-    /<button[^>]*type="button"[^>]*onClick=\{\(\) => onPreview\(test\.id\)\}/,
+    /<button[^>]*type="button"[^>]*onClick=\{onUnlock\}/,
     'locked assessment card must be a real button',
   );
-  // The button exposes an action name (the visible card text alone does not
-  // communicate "preview"), dynamically including the assessment title.
-  assert.match(t, /aria-label=\{`Preview the \$\{test\.title\} assessment`}/);
+  // The button exposes an action name, dynamically including the assessment title.
+  assert.match(t, /aria-label=\{`Unlock the \$\{test\.title\} assessment`}/);
   // Visible focus ring is applied so keyboard users can perceive activation.
   assert.match(t, /focus-visible:ring-terracotta/);
 });

@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { aiContentReports, aiConversations, savedAiInsights, frameworkResults } from '../db/schema.js';
 import { loadAccess } from '../lib/access.js';
 import { HttpError } from '../lib/errors.js';
 import { consumeAiQuota, consumeReportQuota } from '../lib/rate-limit.js';
-import { FRAMEWORK_LABELS, INSIGHT_MODES, parse } from '../lib/validation.js';
+import { CURRENT_FRAMEWORKS, FRAMEWORK_LABELS, INSIGHT_MODES, parse } from '../lib/validation.js';
 
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_LENGTH = 2000;
@@ -17,7 +17,7 @@ const MAX_STUDIO_BODY = 12 * 1024;
 // Ported from the legacy coach instructions. Keep the safety rules intact.
 const SYSTEM_PROMPT = `You are the Personality Prism AI Coach. You support self-reflection and practical personal growth. You are not a therapist, clinician, doctor, crisis service, lawyer, financial adviser, or hiring decision-maker. Never diagnose a condition, prescribe treatment, claim an assessment proves a fact about a person, or present your guidance as professional advice.
 
-SOURCE OF TRUTH: You have no tools and no independent access to user data. The app sends a hidden [SYSTEM CONTEXT] message containing the user's saved assessment results or saying that none exist. Use only the results explicitly present there. Never invent, infer, remember, or assume a missing type or score. Keep frameworks distinct. If a result is inconclusive, close, old, or missing, say so plainly. Describe results as tendencies and hypotheses for reflection, not fixed identity or destiny.
+SOURCE OF TRUTH: You have no tools and no independent access to user data. The app sends a hidden [SYSTEM CONTEXT] message containing the user's saved assessment results or saying that none exist. Use only the results explicitly present there. Never invent, infer, remember, or assume a missing type or score. Keep frameworks distinct. If a result is inconclusive, close, old, or missing, say so plainly. Retired assessments are not part of the current product: never use retired assessment names, abbreviations, or four-letter type codes, and never treat an old mention as a current result. Describe results as tendencies and hypotheses for reflection, not fixed identity or destiny.
 
 OPENING: Your first visible reply must be one brief, casual greeting using the user's first name when provided. Do not summarize results until the user asks.
 
@@ -257,11 +257,14 @@ export function createAiRoutes({ db, env, openai, requireAuth }) {
       from framework_results
       where user_id = ${req.user.id}
       order by framework, completed_at desc`);
-    const profileContext = rows.map((row) => {
-      const label = FRAMEWORK_LABELS[row.framework] ?? row.framework;
-      const detail = row.percentages ?? row.scores ?? {};
-      return `${label}: ${JSON.stringify(row.primary_type_name ? { type: row.primary_type_name, detail } : detail)}`;
-    });
+    const currentFrameworks = new Set(CURRENT_FRAMEWORKS);
+    const profileContext = rows
+      .filter((row) => currentFrameworks.has(row.framework) && FRAMEWORK_LABELS[row.framework])
+      .map((row) => {
+        const label = FRAMEWORK_LABELS[row.framework];
+        const detail = row.percentages ?? row.scores ?? {};
+        return `${label}: ${JSON.stringify(row.primary_type_name ? { type: row.primary_type_name, detail } : detail)}`;
+      });
     if (profileContext.length === 0) {
       throw new HttpError(400, 'Complete at least one assessment before using the AI Action Studio.', 'assessment_required');
     }
@@ -321,14 +324,17 @@ ${INSIGHT_JSON_SHAPE}`;
   });
 
   router.post('/ai/journal-prompts', requireAuth, allAccessGuard, async (req, res) => {
-    const [latest] = await db.select({ primaryTypeName: frameworkResults.primaryTypeName })
+    const [latest] = await db.select({
+      framework: frameworkResults.framework,
+      primaryTypeName: frameworkResults.primaryTypeName,
+    })
       .from(frameworkResults)
-      .where(and(eq(frameworkResults.userId, req.user.id), eq(frameworkResults.framework, 'mbti')))
-      .orderBy(desc(frameworkResults.completedAt))
+      .where(and(eq(frameworkResults.userId, req.user.id), inArray(frameworkResults.framework, CURRENT_FRAMEWORKS)))
+      .orderBy(desc(frameworkResults.completedAt), desc(frameworkResults.id))
       .limit(1);
     const context = latest
-      ? `The user's latest Four Preferences result is ${latest.primaryTypeName || 'inconclusive'}. Use it only as a tentative reflection lens.`
-      : 'The user has no completed Four Preferences result. Keep the prompts general and do not infer a type.';
+      ? `The user's latest ${FRAMEWORK_LABELS[latest.framework]} result is ${latest.primaryTypeName || 'inconclusive'}. Use it only as a tentative reflection lens.`
+      : 'The user has no completed Personality Prism assessment result. Keep the prompts general and do not infer a type.';
 
     const quota = await consumeAiQuota(db, req.user.id, 'journal_prompts');
     if (!quota.allowed) throw rateLimited(quota);
@@ -341,7 +347,7 @@ ${INSIGHT_JSON_SHAPE}`;
           role: 'user',
           content: `Generate exactly three concise journal prompts for self-reflection and personal growth. ${context}
 
-Each prompt must be open-ended, emotionally safe, and answerable without professional support. Do not diagnose, mention hidden data, or imply that a personality result is destiny.
+Each prompt must be open-ended, emotionally safe, and answerable without professional support. Do not diagnose, mention hidden data, or imply that a personality result is destiny. Do not use retired assessment names, abbreviations, or four-letter type codes.
 
 Return JSON with a prompts array. Each item has text and one category from reflection, growth, insight, challenge, gratitude, or goal.`,
         }],

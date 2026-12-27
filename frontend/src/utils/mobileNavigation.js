@@ -8,6 +8,29 @@ const MOBILE_NAV_ITEMS = Object.freeze([
 const DISCOVER_PATHS = new Set([
   '/Test',
   '/AllTypes',
+  '/MyTypes',
+  '/TestHistory',
+  // Current Personality Prism assessments, results, and framework types.
+  '/TraitMosaicTest',
+  '/DecisionLensTest',
+  '/EmotionalNavigationTest',
+  '/GoalMomentumTest',
+  '/MotiveEngineTest',
+  '/SocialSignatureTest',
+  '/AdaptiveMindsetTest',
+  '/ValuesCompassTest',
+  '/TraitMosaicResults',
+  '/DecisionLensResults',
+  '/EmotionalNavigationResults',
+  '/GoalMomentumResults',
+  '/MotiveEngineResults',
+  '/SocialSignatureResults',
+  '/AdaptiveMindsetResults',
+  '/ValuesCompassResults',
+  '/FrameworkTypes',
+  '/FrameworkTypeDetail',
+  // Retired assessment addresses still land on the "This test has been
+  // retired" page inside the Tests & Types area, so keep the tab highlighted.
   '/Types',
   '/Results',
   '/MBTITest',
@@ -40,8 +63,6 @@ const DISCOVER_PATHS = new Set([
   '/HpiTypeDetail',
   '/DiscTypeDetail',
   '/WellbeingTypeDetail',
-  '/MyTypes',
-  '/TestHistory',
   '/CompareScores',
   '/QuestionAnalysis',
 ].map((path) => path.toLowerCase()));

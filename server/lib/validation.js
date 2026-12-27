@@ -1,22 +1,20 @@
 import { z } from 'zod';
 import { HttpError } from './errors.js';
 
-// The eight legacy assessments and the eight Personality Prism frameworks share one table.
-export const FRAMEWORKS = [
-  'mbti', 'enneagram', 'big_five', 'disc', 'hexaco', 'hpi', 'sixteenpf', 'mmpi',
+// Current Personality Prism frameworks accept new results. Retired framework
+// ids stay readable so old rows can still be listed, exported, and deleted.
+export const CURRENT_FRAMEWORKS = [
   'trait_mosaic', 'decision_lens', 'emotional_navigation', 'goal_momentum',
   'motive_engine', 'social_signature', 'adaptive_mindset', 'values_compass',
 ];
 
+export const RETIRED_FRAMEWORKS = [
+  'mbti', 'enneagram', 'big_five', 'disc', 'hexaco', 'hpi', 'sixteenpf', 'mmpi',
+];
+
+export const FRAMEWORKS = [...RETIRED_FRAMEWORKS, ...CURRENT_FRAMEWORKS];
+
 export const FRAMEWORK_LABELS = {
-  mbti: 'Four Preferences',
-  enneagram: 'Enneagram',
-  big_five: 'Big Five',
-  disc: 'DISC-style',
-  hexaco: 'HEXACO',
-  hpi: 'Workplace traits',
-  sixteenpf: '16-factor traits',
-  mmpi: 'Wellbeing reflection',
   trait_mosaic: 'Trait Mosaic',
   decision_lens: 'Decision Lens',
   emotional_navigation: 'Emotional Navigation',
@@ -33,7 +31,13 @@ export const INSIGHT_MODES = [
   'profile_synthesis', 'conversation_prep', 'decision_mirror', 'weekly_reset', 'career_experiment',
 ];
 
+export const currentFrameworkSchema = z.enum(CURRENT_FRAMEWORKS);
+// Reads and filters still accept retired ids; new writes use currentFrameworkSchema.
 export const frameworkSchema = z.enum(FRAMEWORKS);
+
+export function isRetiredFramework(value) {
+  return RETIRED_FRAMEWORKS.includes(value);
+}
 
 export function parse(schema, value) {
   const result = schema.safeParse(value ?? {});

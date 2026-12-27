@@ -5,14 +5,14 @@ import { readFileSync } from 'node:fs';
 const source = (relativePath) => readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
 
 const RUNNERS = [
-  ['MBTITest.jsx', 'mbti_test_progress'],
-  ['EnneagramTest.jsx', 'enneagram_test_progress'],
-  ['BigFiveTest.jsx', 'bigfive_test_progress'],
-  ['HexacoTest.jsx', 'hexaco_test_progress'],
-  ['SixteenpfTest.jsx', 'sixteenpf_test_progress'],
-  ['HpiTest.jsx', 'hpi_test_progress'],
-  ['DiscTest.jsx', 'disc_test_progress'],
-  ['MmpiTest.jsx', 'wellbeing_test_progress'],
+  ['TraitMosaicTest.jsx', 'trait_mosaic_test_progress'],
+  ['DecisionLensTest.jsx', 'decision_lens_test_progress'],
+  ['EmotionalNavigationTest.jsx', 'emotional_navigation_test_progress'],
+  ['GoalMomentumTest.jsx', 'goal_momentum_test_progress'],
+  ['MotiveEngineTest.jsx', 'motive_engine_test_progress'],
+  ['SocialSignatureTest.jsx', 'social_signature_test_progress'],
+  ['AdaptiveMindsetTest.jsx', 'adaptive_mindset_test_progress'],
+  ['ValuesCompassTest.jsx', 'values_compass_test_progress'],
 ];
 
 // The pre-test intro screen (icon badge, title, tips/legend, "Begin Test")
@@ -43,9 +43,7 @@ test('all live assessment runners keep their existing state and handler wiring',
       `${file} must remove mobile pill styling from its in-question desktop escape link`,
     );
 
-    if (file !== 'MBTITest.jsx') {
-      assert.match(runner, /mx-auto mb-8 hidden w-full max-w-3xl md:block/, `${file} legacy progress must remain desktop-only`);
-    }
+    assert.match(runner, /mx-auto mb-8 hidden w-full max-w-3xl md:block/, `${file} progress must remain desktop-only`);
   }
 
   assert.equal(
@@ -57,12 +55,10 @@ test('all live assessment runners keep their existing state and handler wiring',
 
 test('mobile questions have calm progress, generous answer targets, and uncramped navigation', () => {
   const genericCard = source('src/components/test/GenericQuestionCard.jsx');
-  const mbtiCard = source('src/components/test/QuestionCard.jsx');
   const answers = source('src/components/test/AnswerScale.jsx');
   const navigation = source('src/components/test/TestNavigation.jsx');
-  const desktopProgress = source('src/components/test/ProgressBar.jsx');
 
-  for (const card of [genericCard, mbtiCard]) {
+  for (const card of [genericCard]) {
     assert.match(card, /rounded-\[2rem\][^"\n]*bg-card\/90[^"\n]*md:rounded-none/);
     assert.match(card, /className="mb-8 md:hidden"/);
     assert.match(card, /role="progressbar"/);
@@ -86,7 +82,6 @@ test('mobile questions have calm progress, generous answer targets, and uncrampe
   assert.match(navigation, /className="min-h-11[^"\n]*"[\s\S]*?Skip for now/);
   assert.match(navigation, /className="min-h-12[^"\n]*px-2 text-sm[^"\n]*"[\s\S]*?Calculating\.\.\./);
   assert.match(navigation, /hidden items-center justify-between md:flex/);
-  assert.match(desktopProgress, /hidden w-full max-w-3xl md:block/);
 });
 
 test('assessment routes hide global mobile chrome without changing desktop chrome', () => {

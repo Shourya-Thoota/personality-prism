@@ -19,51 +19,25 @@ import { lazy } from 'react';
 import __Layout from './Layout.jsx';
 
 const About = lazy(() => import('./pages/About'));
-const BigFiveResults = lazy(() => import('./pages/BigFiveResults'));
-const BigFiveTest = lazy(() => import('./pages/BigFiveTest'));
-const BigFiveTraitDetail = lazy(() => import('./pages/BigFiveTraitDetail'));
-const BigFiveTypes = lazy(() => import('./pages/BigFiveTypes'));
-const EnneagramResults = lazy(() => import('./pages/EnneagramResults'));
-const EnneagramTest = lazy(() => import('./pages/EnneagramTest'));
-const EnneagramTypeDetail = lazy(() => import('./pages/EnneagramTypeDetail'));
-const EnneagramTypes = lazy(() => import('./pages/EnneagramTypes'));
 const Home = lazy(() => import('./pages/Home'));
 const Journal = lazy(() => import('./pages/Journal'));
-const MBTITest = lazy(() => import('./pages/MBTITest'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Profile = lazy(() => import('./pages/Profile'));
-const QuestionAnalysis = lazy(() => import('./pages/QuestionAnalysis'));
-const Results = lazy(() => import('./pages/Results'));
 const Settings = lazy(() => import('./pages/Settings'));
 const TermsOfUse = lazy(() => import('./pages/TermsOfUse'));
 const Test = lazy(() => import('./pages/Test'));
 const TestHistory = lazy(() => import('./pages/TestHistory'));
-const TypeDetail = lazy(() => import('./pages/TypeDetail'));
-const Types = lazy(() => import('./pages/Types'));
 
 export const PAGES = {
     "About": About,
-    "BigFiveResults": BigFiveResults,
-    "BigFiveTest": BigFiveTest,
-    "BigFiveTraitDetail": BigFiveTraitDetail,
-    "BigFiveTypes": BigFiveTypes,
-    "EnneagramResults": EnneagramResults,
-    "EnneagramTest": EnneagramTest,
-    "EnneagramTypeDetail": EnneagramTypeDetail,
-    "EnneagramTypes": EnneagramTypes,
     "Home": Home,
     "Journal": Journal,
-    "MBTITest": MBTITest,
     "PrivacyPolicy": PrivacyPolicy,
     "Profile": Profile,
-    "QuestionAnalysis": QuestionAnalysis,
-    "Results": Results,
     "Settings": Settings,
     "TermsOfUse": TermsOfUse,
     "Test": Test,
     "TestHistory": TestHistory,
-    "TypeDetail": TypeDetail,
-    "Types": Types,
 };
 
 export const pagesConfig = {

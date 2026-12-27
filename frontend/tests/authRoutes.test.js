@@ -50,11 +50,23 @@ test('protected features live inside the ProtectedRoute layout', () => {
   const protectedPaths = [
     '/Profile', '/Settings', '/AICoach', '/AIHub', '/Journal',
     '/TestHistory', '/MyTypes', '/PaymentInfo',
-    '/HexacoTest', '/MmpiResults', '/AIActionStudio', '/DevelopmentGoals',
+    '/TraitMosaicTest', '/DecisionLensTest', '/TraitMosaicResults', '/ValuesCompassResults',
+    '/FrameworkTypes/:frameworkId', '/FrameworkTypeDetail/:frameworkId/:typeId',
+    '/AIActionStudio', '/DevelopmentGoals',
   ];
   for (const path of protectedPaths) {
     const idx = app.indexOf(`<Route path="${path}"`);
     assert.ok(idx > protectedIdx, `${path} must be gated by ProtectedRoute`);
+  }
+
+  // Retired assessment addresses are registered by a map inside the same
+  // ProtectedRoute block, so they keep sign-in protection.
+  const mapIdx = app.indexOf('RETIRED_ASSESSMENT_ROUTES.map');
+  assert.ok(mapIdx > protectedIdx, 'retired assessment routes must sit inside ProtectedRoute');
+  const retiredStart = app.indexOf('const RETIRED_ASSESSMENT_ROUTES = [');
+  const routesBlock = app.slice(retiredStart, app.indexOf('];', retiredStart));
+  for (const path of ['/MBTITest', '/Results', '/Types', '/TypeDetail', '/CompareScores', '/QuestionAnalysis', '/MmpiResults', '/WellbeingTypeDetail']) {
+    assert.ok(routesBlock.includes(`'${path}'`), `retired route ${path} must stay protected through the retired map`);
   }
 });
 
